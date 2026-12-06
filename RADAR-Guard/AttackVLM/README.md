@@ -20,7 +20,8 @@
 | --- | --- |
 | `runtime/blip/` | BLIP 單張攻擊、防禦與分類器匯出工具；包含正式參考特徵及原腳本。 |
 | `scripts_original/` | BLIP、ViT-GPT2、GIT 的正式來源腳本快照；找回的 SSS 程式雜湊見 `sss_recovered_sources_sha256.json`。 |
-| `scripts/formal_runs/` | GIT／ViT-GPT2 正式輸出中保存的攻擊、描述、特徵與評估腳本。 |
+| `scripts_original/formal_runs/` | GIT／ViT-GPT2 正式輸出中保存的攻擊、描述、特徵與評估腳本；原樣快照，不能直接當作可攜入口。 |
+| `scripts/generate_cross_model_captions.py` | 新整理的 GIT／ViT-GPT2 21 句描述入口；輸入、輸出路徑由參數指定，待 GPU 實測。 |
 | `models/blip/` | 自然、壓力情境各五個五折模型及一個另行訓練的部署模型。 |
 | `models/git/`、`models/vitgpt2/` | 各情境五折評估模型，以及自然、壓力情境各一個全資料部署 SVM。 |
 | `scripts/train_deployment_svm.py`、`scripts/score_detector_features.py` | GIT／ViT-GPT2 部署 SVM 匯出及四維特徵計分工具。 |

@@ -60,7 +60,18 @@ $PY runtime/blip/tools/defend_cli.py \
 
 BLIP 的資料前處理、21 句描述與 CLIP 特徵腳本在 `scripts_original/formal_tests/paper_coco1000_v1/tcvad/experiment1_blip/scripts/`；五折訓練／評估在同目錄的 `evaluate_blip_rbf_svm_group5fold.py`，以及 `runtime/blip/tools/export_detector_models.py`。MF-ii／MF-tt 的正式來源另在 `scripts_original/work_code/`。
 
-GIT、ViT-GPT2 的攻擊與 21 句描述、特徵、五折評估腳本保存在 `scripts/formal_runs/{git,vitgpt2}/`，原始啟動腳本另在 `scripts_original/work_code/`，正式結果在 `results/{git,vitgpt2}/`。這些是原主機執行快照，仍有絕對路徑；在新機器批次重跑前須先依資料 ZIP、環境和 checkpoint 修正路徑。五折模型是評估產物，另訓的部署 SVM 位於 `models/{git,vitgpt2}/{natural,stress}/`。
+GIT、ViT-GPT2 的攻擊與 21 句描述、特徵、五折評估腳本原樣保存在 `scripts_original/formal_runs/{git,vitgpt2}/`，舊啟動腳本另在 `scripts_original/work_code/`，正式結果在 `results/{git,vitgpt2}/`。這些是原主機快照，部分仍有絕對路徑。五折模型是評估產物，另訓的部署 SVM 位於 `models/{git,vitgpt2}/{natural,stress}/`。
+
+新寫的 GIT／ViT-GPT2 21 句描述入口接受明確的本機路徑；以下先檢查配對的 Clean／MF-tt 圖片 ID，通過後移除 `--inspect-only` 才會載入固定 revision 的描述模型並生成 JSON（需要相容 GPU 環境及第三方模型權重）：
+
+```bash
+$PY scripts/generate_cross_model_captions.py --model git \
+  --clean-dir extracted/git/natural/clean/class0 \
+  --attack-dir extracted/git/natural/mftt/class0 \
+  --output-root /tmp/git_natural_new --count 1000 --inspect-only
+```
+
+ViT-GPT2 改用 `--model vitgpt2`、`extracted/vitgpt2/` 下的對應資料夾及另一個輸出根目錄。檢查模式不載入模型或寫入輸出。新入口採用舊腳本的 224×224、10 種旋轉、10 種縮放與四束確定性描述設定，依圖片 ID 儲存 42 句描述；它是**新實作**，尚未在 GPU 逐筆比對歷史腳本結果。後續 CLIP 特徵擷取、SVM 五折與風險分流仍需另製可攜的圖片級整體執行器，不能只憑本入口宣稱 GIT／ViT-GPT2 全流程已可重現。
 
 找回的 BLIP 12 組 SSS 原始執行順序、逐案輸入與結果檔名見 [SSS_SOURCES.md](SSS_SOURCES.md)。原始檔保存在 `scripts_original/` 並以 SHA-256 對照，正式校準中間結果另在 `results/blip/.../formal/calibration/`。在本目錄可執行 `python3 scripts/verify_sss_calibration.py`，不用 GPU 便能從保存的 4,200 筆逐案分數重算五折排名與 350 筆留出折結果；此指令不會重新生成影像、描述或 IQP。若 Windows 套用 patch 時更改了校準檔換行，在提交前執行 `python3 scripts/verify_sss_calibration.py --restore-original-newlines` 可在核對內容後還原封存的原始位元組。歷史 GPU 腳本仍有舊主機絕對路徑，在新機器不能直接當作圖像級重跑入口。
 
