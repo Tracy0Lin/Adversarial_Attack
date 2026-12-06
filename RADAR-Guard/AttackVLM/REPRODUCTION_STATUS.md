@@ -6,7 +6,7 @@
 | 三模型 SVM 參數 | `models/` 有每情境五折檔與另訓的部署 SVM；`scripts/train_deployment_svm.py`、`scripts/score_detector_features.py` 是不依賴原主機路徑的 CPU 入口 | 全資料部署檔沒有獨立外部測試成績 |
 | BLIP 單張攻擊及防禦 | `runtime/blip/tools/run_attack_cli.py`、`defend_cli.py` 已交付 | 需 LAVIS、CLIP、相容權重與 GPU；尚無乾淨 GPU 主機的端到端重測紀錄 |
 | GIT／ViT-GPT2 圖片級執行 | `scripts/formal_runs/` 與 `scripts_original/` 保留了正式執行時的腳本 | 腳本引用當時 `/workspace/projects/couser/AttackVLM_Official_Reproduction`，且原始資料夾結構與本 repo 不同；需要另製可攜執行器並在 GPU 驗證。現有 `score_detector_features.py` 僅接受四維特徵 |
-| 四個正式資料集 ZIP | `data/` 中有 Git LFS 追蹤和 SHA-256 清單；`scripts/fetch_datasets.py` 可核對資料並在 Release 可用時優先下載 | 本地 clone 在未執行 Git LFS pull 前只含指標檔。補強清單指定的 Release 資產尚未在此 checkout 驗收，不能標為已交付 |
+| 四個正式資料集 ZIP | 四份資產已上傳至 Release `vlattack-data-v1`；`data/` 另有 Git LFS 版本與 SHA-256 清單。`scripts/fetch_datasets.py` 優先下載 Release，對完整 SHA-256 驗證後才保存檔案 | 上傳前本機四個副本完整雜湊驗證成功，Release 畫面可見相符的雜湊前綴；仍待別台機器重新下載並核對完整雜湊，以及乾淨環境的下載驗收 |
 | 目標影像重建 | `shared_inputs.zip` 含既有 1,000 組來源和配對目標圖 | 未找到產生該批 Stable Diffusion 目標圖的完整來源程式、prompt/seed 執行器；不能宣稱可從頭重建一模一樣的圖片 |
 | 十二組濾波選參 | `results/blip/formal_tests/paper_coco1000_v1/tcvad/experiment2_sss_blip/formal/configs/sss_formal_ssa_grid.json` 保留候選及公式；`scripts_original/work_code/run_small_caption_sss_bilateral_strong_formal1000.py` 有選定 bilateral_strong 的實驗計算程式 | 尚未找到完整十二組逐案選參的可攜啟動器及乾淨環境重跑紀錄；不能把固定 bilateral_strong 的腳本稱為十二組選參全流程 |
 | 三情境及消融 | `results/` 保留正式輸出與分流；GIT／ViT-GPT2 自然、壓力腳本及 BLIP 消融資料可供追溯 | 缺整體啟動／彙整程式；BLIP 之外的三策略消融不能由現有結果冒充。純攻擊是壓力測試攻擊側的重用 |

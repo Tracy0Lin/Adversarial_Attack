@@ -10,7 +10,7 @@
 - [MODELS.md](MODELS.md)：SVM 評估模型、部署模型及外部預訓練權重的區別。
 - [REPORT_SOURCES.md](REPORT_SOURCES.md)：報告數字對應的正式結果、情境名稱與 CPU 驗算指令。
 - [REPRODUCTION_STATUS.md](REPRODUCTION_STATUS.md)：目前可重建範圍，以及從頭重跑仍缺少的程式與驗收。
-- [scripts/fetch_datasets.py](scripts/fetch_datasets.py)：AttackVLM 四份資料下載與 SHA-256 檢查；Release 尚未驗證前沿用 Git LFS。
+- [scripts/fetch_datasets.py](scripts/fetch_datasets.py)：優先從已發布的 `vlattack-data-v1` Release 取得四份 AttackVLM ZIP，逐份核對 SHA-256；Git LFS 為後備來源。
 
 | 位置 | 內容 |
 | --- | --- |

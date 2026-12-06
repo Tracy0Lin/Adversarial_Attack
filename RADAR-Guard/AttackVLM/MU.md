@@ -17,7 +17,7 @@ unzip data/git_dataset.zip -d extracted/git
 
 資料夾與情境對應見 [DATASETS.md](DATASETS.md)。原始 manifest 和某些 JSON 是實驗主機的絕對路徑，移機後請改用解壓後相對路徑。
 
-下載程式目前先嘗試規劃中的 GitHub Release 資產，找不到時使用 repo 已追蹤的 Git LFS 檔案。若不需要所有圖片，可執行 `python3 scripts/fetch_datasets.py --only git_dataset.zip`；下載狀態以每檔 SHA-256 為準。只做 CPU 驗算報告數字時不需下載圖片：`python3 scripts/verify_reported_numbers.py`，數字來源見 [REPORT_SOURCES.md](REPORT_SOURCES.md)。
+四份 AttackVLM ZIP 已發布於 GitHub Release `vlattack-data-v1`。下載程式優先透過已安裝的 GitHub CLI (`gh`) 取得 Release 資產；需要存取權時先執行 `gh auth login`。若 Release 無法下載，才使用 repo 已追蹤的 Git LFS 檔案。若不需要所有圖片，可執行 `python3 scripts/fetch_datasets.py --only git_dataset.zip`；下載狀態以每檔完整 SHA-256 為準。只做 CPU 驗算報告數字時不需下載圖片：`python3 scripts/verify_reported_numbers.py`，數字來源見 [REPORT_SOURCES.md](REPORT_SOURCES.md)。
 
 ## 2. BLIP 模型重建與 CPU 檢查
 

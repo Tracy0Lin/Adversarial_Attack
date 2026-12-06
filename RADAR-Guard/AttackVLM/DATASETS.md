@@ -4,16 +4,16 @@
 
 ## 取得方式與完整性檢查
 
-本次交付的四個 ZIP 仍以 Git LFS 追蹤。補強清單另規劃將**相同位元組**以以下名稱放到 GitHub Release `vlattack-data-v1`；在 Release 實際上傳且 SHA-256 驗證完成前，請以現有 LFS 資料為準，不要把規劃中的資產當成已上傳。
+四個 ZIP 已於 2026-12-06 上傳到 GitHub Release `vlattack-data-v1`，原檔仍由 Git LFS 追蹤。Release 的檔名加上 `attackvlm_` 前綴，內容則與提交時逐一通過 `data/SHA256SUMS.txt` 檢查的本機原檔相同。GitHub Release 畫面顯示的四個 SHA-256 前綴亦與清單一致；在另一台電腦下載後，仍應由腳本比對**完整**雜湊值。此 Release 的上傳內容只包含 AttackVLM 的四份資料。
 
-| Git LFS 中的檔名 | 規劃的 Release 資產名稱 |
+| Git LFS 中的檔名 | 已上傳的 Release 資產名稱 |
 | --- | --- |
 | `shared_inputs.zip` | `attackvlm_shared_inputs.zip` |
 | `blip_dataset.zip` | `attackvlm_blip_dataset.zip` |
 | `vitgpt2_dataset.zip` | `attackvlm_vitgpt2_dataset.zip` |
 | `git_dataset.zip` | `attackvlm_git_dataset.zip` |
 
-從本目錄執行 `python3 scripts/fetch_datasets.py --list` 可列出四個 ZIP 的 SHA-256；`python3 scripts/fetch_datasets.py --all` 會先嘗試 Release，若尚未上傳則嘗試 Git LFS，**每檔比對 `data/SHA256SUMS.txt` 後**才顯示 OK。只需其中一份可用 `--only blip_dataset.zip`；離線核對已下載資料則用 `--verify`。腳本需要 Git LFS；若 Release 有資產還會使用已登入的 GitHub CLI (`gh`)。該腳本僅處理 AttackVLM 四份資料，不取代全組規劃中的 `tools/fetch_assets.py`。
+從本目錄執行 `python3 scripts/fetch_datasets.py --list` 可列出四個 ZIP 的 SHA-256；`python3 scripts/fetch_datasets.py --all` 優先使用 GitHub CLI (`gh`) 下載 Release，失敗時才嘗試 Git LFS，**每檔比對完整的 `data/SHA256SUMS.txt` 後**才顯示 OK。若 repository 需要登入，先執行 `gh auth login`；只使用 Release 時不必安裝 Git LFS。只需其中一份可用 `--only blip_dataset.zip`；離線核對已下載資料用 `--verify`，不需 `gh` 或 Git LFS。若從 Release 下載失敗而需使用後備來源，才須安裝 Git LFS。該腳本僅處理 AttackVLM 四份資料，不取代全組規劃中的 `tools/fetch_assets.py`。
 
 | ZIP | 內容 | 圖片數 |
 | --- | --- | ---: |
