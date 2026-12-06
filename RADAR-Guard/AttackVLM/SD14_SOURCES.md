@@ -22,6 +22,6 @@
 python3 scripts/verify_sd14_targets.py
 ```
 
-程式核對五支腳本來源、正式 manifest、1,000 行 prompt、配對 JSON、日誌的 1,000 筆 seed、設定與逐筆檔名。若已解壓 `shared_inputs.zip`，可以追加 `--paired-dir /path/to/target_images_sd14_1000_paired_v1/class0`，逐張比對 1,000 張圖片與配對 JSON 所存 SHA-256。路徑依 ZIP 實際解壓位置調整。只有提供此參數時才會重新讀取圖片。
+程式核對五支腳本來源、正式 manifest、1,000 行 prompt、配對 JSON、日誌的 1,000 筆 seed、設定與逐筆檔名。若已解壓 `shared_inputs.zip`，可以追加 `--paired-dir extracted/shared/paired_target_images/class0`，逐張比對 1,000 張圖片與配對 JSON 所存 SHA-256（此路徑以操作手冊中的解壓目錄為例）。只有提供此參數時才會重新讀取圖片。2026-12-06 在 Windows clone 執行此項檢查，回傳 `paired image SHA-256 checked: 1000`。
 
 此驗算確認保存的紀錄互相一致。原始生成腳本仍使用舊主機的 SD 原始碼、checkpoint 與絕對路徑；尚無全新 GPU 環境從頭重新生成並逐像素驗收的紀錄。不同 GPU／套件版本也可能產生不同位元組，因此不能將 CPU 紀錄驗算當成重新生成的證明。

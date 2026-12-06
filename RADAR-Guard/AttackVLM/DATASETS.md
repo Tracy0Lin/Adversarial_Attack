@@ -17,7 +17,7 @@
 
 | ZIP | 內容 | 圖片數 |
 | --- | --- | ---: |
-| `shared_inputs.zip` | COCO 來源圖、配對的 SD 1.4 目標圖、原始配對清單 | 1,000＋1,000 |
+| `shared_inputs.zip` | COCO 來源圖 `source_images/class0/`、配對的 SD 1.4 目標圖 `paired_target_images/class0/`、原始配對清單 | 1,000＋1,000 |
 | `blip_dataset.zip` | 自然情境 Clean／MF-ii／MF-tt；壓力情境 Clean／Attack | 每組 1,000，共 5,000 |
 | `vitgpt2_dataset.zip` | 自然情境 Clean／MF-ii／MF-tt；壓力情境 Clean／Attack | 每組 1,000，共 5,000 |
 | `git_dataset.zip` | 自然情境 Clean／MF-ii／MF-tt；確認成功樣本的 Clean／Attack 及原始選樣清單 | 每組 1,000，共 5,000 |

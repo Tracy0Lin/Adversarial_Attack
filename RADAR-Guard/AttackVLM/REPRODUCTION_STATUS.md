@@ -7,7 +7,7 @@
 | BLIP 單張攻擊及防禦 | `runtime/blip/tools/run_attack_cli.py`、`defend_cli.py` 已交付 | 需 LAVIS、CLIP、相容權重與 GPU；尚無乾淨 GPU 主機的端到端重測紀錄 |
 | GIT／ViT-GPT2 圖片級執行 | `scripts/formal_runs/` 與 `scripts_original/` 保留了正式執行時的腳本 | 腳本引用當時 `/workspace/projects/couser/AttackVLM_Official_Reproduction`，且原始資料夾結構與本 repo 不同；需要另製可攜執行器並在 GPU 驗證。現有 `score_detector_features.py` 僅接受四維特徵 |
 | 四個正式資料集 ZIP | 四份資產已上傳至 Release `vlattack-data-v1`；`data/` 另有 Git LFS 版本與 SHA-256 清單。`scripts/fetch_datasets.py` 優先下載 Release，對完整 SHA-256 驗證後才保存檔案 | 上傳前本機四個副本完整雜湊驗證成功，Release 畫面可見相符的雜湊前綴；仍待別台機器重新下載並核對完整雜湊，以及乾淨環境的下載驗收 |
-| 目標影像重建 | 找回 SD v1.4 正式生成器、1,000 行 prompt、manifest、正式執行日誌及配對 SHA-256；`scripts/verify_sd14_targets.py` 在 CPU 核對 1,000 組 prompt／seed／檔名及日誌，可選擇逐張驗證 `shared_inputs.zip` 的目標圖；詳見 [SD14_SOURCES.md](SD14_SOURCES.md) | 原始生成器仍依賴舊主機的 SD 原始碼、checkpoint 與絕對路徑；尚未在全新 GPU 環境重生並逐像素驗收 |
+| 目標影像重建 | 找回 SD v1.4 正式生成器、1,000 行 prompt、manifest、正式執行日誌及配對 SHA-256；`scripts/verify_sd14_targets.py` 在 CPU 核對 1,000 組 prompt／seed／檔名及日誌。2026-12-06 在 Windows clone 從 `shared_inputs.zip` 解壓目標圖後，以 `--paired-dir` 逐張比對，回傳 1,000/1,000 張 SHA-256 通過；詳見 [SD14_SOURCES.md](SD14_SOURCES.md) | 原始生成器仍依賴舊主機的 SD 原始碼、checkpoint 與絕對路徑；尚未在全新 GPU 環境重生並逐像素驗收 |
 | 十二組濾波選參 | 找回的 18 支 SSS 原始腳本、14 份正式校準檔與逐檔 SHA-256 已交付。`scripts/verify_sss_calibration.py` 在 CPU 上重新計算 60 筆五折排名、選參、350 筆留出折結果並與保存檔核對；五折皆選 `bilateral_strong`。原始 SSS 程式另含 IQP、SP、SSS 與第二階段單獨處理的 CIDEr 計算；詳見 [SSS_SOURCES.md](SSS_SOURCES.md) | CPU 驗算只使用已產生的描述與品質分數；經濾波中間圖片未交付，原始 GPU 腳本還有舊主機絕對路徑，尚未在乾淨環境由圖片重跑 BLIP／CLIP／IQP，也未重測 CIDEr |
 | 三情境及消融 | `results/` 保留正式輸出與分流；GIT／ViT-GPT2 自然、壓力腳本及 BLIP 消融資料可供追溯 | 缺整體啟動／彙整程式；BLIP 之外的三策略消融不能由現有結果冒充。純攻擊是壓力測試攻擊側的重用 |
 | AttackVLM 環境 | `runtime/blip/environment/requirements.reference.txt` 是舊環境清點 | 尚需可在**全新 GPU 環境成功安裝**的鎖版環境檔與驗收記錄，不能把清點檔當成一鍵安裝配方 |
