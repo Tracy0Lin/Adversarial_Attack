@@ -1,0 +1,3 @@
+# Preserve original output bytes after restoring patch-converted line endings.
+calibration/** -text
+manifests/** -text

@@ -10,7 +10,8 @@
 - [MODELS.md](MODELS.md)：SVM 評估模型、部署模型及外部預訓練權重的區別。
 - [REPORT_SOURCES.md](REPORT_SOURCES.md)：報告數字對應的正式結果、情境名稱與 CPU 驗算指令。
 - [REPRODUCTION_STATUS.md](REPRODUCTION_STATUS.md)：目前可重建範圍，以及從頭重跑仍缺少的程式與驗收。
-- [SSS_SOURCES.md](SSS_SOURCES.md)：找回的 BLIP 十二組濾波、五折選參、第二階段與 CIDEr 原始程式，及仍缺的中間資料。
+- [SSS_SOURCES.md](SSS_SOURCES.md)：找回的 BLIP 十二組濾波、五折選參、第二階段與 CIDEr 原始程式、已保存的校準結果及仍待驗收的環節。
+- [scripts/verify_sss_calibration.py](scripts/verify_sss_calibration.py)：從保存的 4,200 筆逐案數值在 CPU 重算十二組濾波的五折排名及留出折結果。
 - [scripts/fetch_datasets.py](scripts/fetch_datasets.py)：優先從已發布的 `vlattack-data-v1` Release 取得四份 AttackVLM ZIP，逐份核對 SHA-256；Git LFS 為後備來源。
 
 | 位置 | 內容 |
