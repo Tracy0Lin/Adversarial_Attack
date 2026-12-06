@@ -9,7 +9,7 @@ import torch.nn.functional as F
 from PIL import Image
 
 FLORENCE_REPO = os.getenv("FLORENCE_MODEL_ID", "microsoft/Florence-2-large-ft")
-FLORENCE_REVISION = os.getenv("FLORENCE_LARGE_FT_REVISION") or None  # 未設定時用 Hub 最新版
+FLORENCE_REVISION = os.getenv("FLORENCE_LARGE_FT_REVISION", "4a12a2b54b7016a48a22037fbd62da90cd566f2a")  # 實驗當時的快照
 CAPTION_TASK = "<CAPTION>"
 SIDE_PKGS = Path(os.environ.get("LOCALAPPDATA", "")) / "vlattack_florence_pkgs"
 

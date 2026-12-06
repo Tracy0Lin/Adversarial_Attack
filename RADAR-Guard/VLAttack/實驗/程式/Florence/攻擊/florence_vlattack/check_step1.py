@@ -26,7 +26,7 @@ IMG_ROOT = Path(os.environ.get("VLATTACK_IMG_ROOT", "external_assets/vqa_images"
 SCREEN = HERE.parent / "VQA" / "florence_victim" / "screening_log.jsonl"
 ANS = HERE.parent / "VQA" / "florence_victim" / "florence_correct_ans_table.json"
 PRETRAIN = "microsoft/Florence-2-large"
-PRETRAIN_REVISION = os.getenv("FLORENCE_LARGE_REVISION") or None  # 未設定時用 Hub 最新版
+PRETRAIN_REVISION = os.getenv("FLORENCE_LARGE_REVISION", "21a599d414c4d928c9032694c424fb94458e3594")  # 實驗當時的快照
 FT = "microsoft/Florence-2-large-ft"
 
 

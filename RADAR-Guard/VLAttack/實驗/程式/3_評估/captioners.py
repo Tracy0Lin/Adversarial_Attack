@@ -166,7 +166,7 @@ class Florence2Captioner(Captioner):
         from transformers import AutoModelForCausalLM, AutoProcessor
 
         repo = os.getenv("FLORENCE_MODEL_ID", "microsoft/Florence-2-large-ft")
-        revision = os.getenv("FLORENCE_LARGE_FT_REVISION") or None  # 未設定時用 Hub 最新版
+        revision = os.getenv("FLORENCE_LARGE_FT_REVISION", "4a12a2b54b7016a48a22037fbd62da90cd566f2a")  # 實驗當時的快照
         self.processor = AutoProcessor.from_pretrained(repo, trust_remote_code=True, revision=revision)
         dtype = torch.float16 if str(device).startswith("cuda") else torch.float32
         self.model = AutoModelForCausalLM.from_pretrained(
