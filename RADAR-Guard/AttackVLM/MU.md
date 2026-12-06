@@ -1,6 +1,6 @@
 # MU：AttackVLM 操作手冊
 
-以下命令以 Linux 終端機為例；在本目錄執行。`$PY` 應指向與模型相容的實驗環境。既有老師主機使用 `/workspace/projects/couser/environments/attackvlm/bin/python`（Python 3.9、scikit-learn 1.6.1）。`runtime/blip/environment/requirements.reference.txt` 記錄原環境版本，但不是新機器的一鍵安裝腳本。BLIP／CLIP 等預訓練權重須由相容上游來源取得；本交付只含專題訓練的 SVM 權重。
+以下命令以 Linux 終端機為例；在本目錄執行。`$PY` 應指向與模型相容的實驗環境。既有老師主機使用 `/workspace/projects/couser/environments/attackvlm/bin/python`（Python 3.9.25、scikit-learn 1.6.1）。完整 164 筆 `pip freeze` 快照及待驗收的新環境安裝步驟見 [environment/README.md](environment/README.md)；`runtime/blip/environment/requirements.reference.txt` 只是較早的部分版本清點。BLIP／CLIP 等預訓練權重須由相容上游來源取得；本交付只含專題訓練的 SVM 權重。
 
 ## 1. 驗證並解壓資料
 

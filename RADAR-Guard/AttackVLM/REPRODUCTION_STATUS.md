@@ -10,6 +10,6 @@
 | 目標影像重建 | 找回 SD v1.4 正式生成器、1,000 行 prompt、manifest、正式執行日誌及配對 SHA-256；`scripts/verify_sd14_targets.py` 在 CPU 核對 1,000 組 prompt／seed／檔名及日誌。2026-12-06 在 Windows clone 從 `shared_inputs.zip` 解壓目標圖後，以 `--paired-dir` 逐張比對，回傳 1,000/1,000 張 SHA-256 通過；詳見 [SD14_SOURCES.md](SD14_SOURCES.md) | 原始生成器仍依賴舊主機的 SD 原始碼、checkpoint 與絕對路徑；尚未在全新 GPU 環境重生並逐像素驗收 |
 | 十二組濾波選參 | 找回的 18 支 SSS 原始腳本、14 份正式校準檔與逐檔 SHA-256 已交付。`scripts/verify_sss_calibration.py` 在 CPU 上重新計算 60 筆五折排名、選參、350 筆留出折結果並與保存檔核對；五折皆選 `bilateral_strong`。原始 SSS 程式另含 IQP、SP、SSS 與第二階段單獨處理的 CIDEr 計算；詳見 [SSS_SOURCES.md](SSS_SOURCES.md) | CPU 驗算只使用已產生的描述與品質分數；經濾波中間圖片未交付，原始 GPU 腳本還有舊主機絕對路徑，尚未在乾淨環境由圖片重跑 BLIP／CLIP／IQP，也未重測 CIDEr |
 | 三情境及消融 | `results/` 保留正式輸出與分流；GIT／ViT-GPT2 自然、壓力腳本及 BLIP 消融資料可供追溯 | 缺整體啟動／彙整程式；BLIP 之外的三策略消融不能由現有結果冒充。純攻擊是壓力測試攻擊側的重用 |
-| AttackVLM 環境 | `runtime/blip/environment/requirements.reference.txt` 是舊環境清點 | 尚需可在**全新 GPU 環境成功安裝**的鎖版環境檔與驗收記錄，不能把清點檔當成一鍵安裝配方 |
+| AttackVLM 環境 | `environment/requirements.original-freeze.txt` 收錄原主機 164 筆套件版本及公開來源；`environment/README.md` 記錄安裝候選指令與驗收步驟。原環境 Python 3.9.25，圖片流程套件可匯入，CUDA 可用、1 張 GPU | 原環境 `pip check` 回報 `decord 0.6.0 is not supported on this platform`；尚未在**全新 GPU 環境**完成安裝、相依性與單張圖片端到端驗收。快照不是已驗收的鎖檔 |
 
 本頁明確區分「結果可以 CPU 驗算」與「從頭重做實驗」。若找到舊主機遺失的來源程式，請保留來源檔與 SHA-256，另提供可攜入口，先驗證再更新本表。原始結果與腳本快照不可因路徑修正而覆寫。
