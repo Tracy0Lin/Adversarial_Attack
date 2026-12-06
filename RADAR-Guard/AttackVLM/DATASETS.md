@@ -2,6 +2,19 @@
 
 每個 ZIP 內的 `DATASET_INFO.json` 列出實際圖片數量；`data/SHA256SUMS.txt` 可驗證 ZIP 完整性。ZIP 內使用相對路徑。分類器的標籤為 Clean=0、MF-tt=1；圖片資料夾中的 `class0` 是既有攻擊腳本的索引目錄，不能單獨解讀成分類標籤。
 
+## 取得方式與完整性檢查
+
+本次交付的四個 ZIP 仍以 Git LFS 追蹤。補強清單另規劃將**相同位元組**以以下名稱放到 GitHub Release `vlattack-data-v1`；在 Release 實際上傳且 SHA-256 驗證完成前，請以現有 LFS 資料為準，不要把規劃中的資產當成已上傳。
+
+| Git LFS 中的檔名 | 規劃的 Release 資產名稱 |
+| --- | --- |
+| `shared_inputs.zip` | `attackvlm_shared_inputs.zip` |
+| `blip_dataset.zip` | `attackvlm_blip_dataset.zip` |
+| `vitgpt2_dataset.zip` | `attackvlm_vitgpt2_dataset.zip` |
+| `git_dataset.zip` | `attackvlm_git_dataset.zip` |
+
+從本目錄執行 `python3 scripts/fetch_datasets.py --list` 可列出四個 ZIP 的 SHA-256；`python3 scripts/fetch_datasets.py --all` 會先嘗試 Release，若尚未上傳則嘗試 Git LFS，**每檔比對 `data/SHA256SUMS.txt` 後**才顯示 OK。只需其中一份可用 `--only blip_dataset.zip`；離線核對已下載資料則用 `--verify`。腳本需要 Git LFS；若 Release 有資產還會使用已登入的 GitHub CLI (`gh`)。該腳本僅處理 AttackVLM 四份資料，不取代全組規劃中的 `tools/fetch_assets.py`。
+
 | ZIP | 內容 | 圖片數 |
 | --- | --- | ---: |
 | `shared_inputs.zip` | COCO 來源圖、配對的 SD 1.4 目標圖、原始配對清單 | 1,000＋1,000 |

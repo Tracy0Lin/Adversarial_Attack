@@ -6,6 +6,7 @@
 
 ```bash
 cd /path/to/Adversarial_Attack/RADAR-Guard/AttackVLM
+python3 scripts/fetch_datasets.py --all
 (cd data && sha256sum -c SHA256SUMS.txt)
 mkdir -p extracted/shared extracted/blip extracted/vitgpt2 extracted/git
 unzip data/shared_inputs.zip -d extracted/shared
@@ -16,10 +17,12 @@ unzip data/git_dataset.zip -d extracted/git
 
 資料夾與情境對應見 [DATASETS.md](DATASETS.md)。原始 manifest 和某些 JSON 是實驗主機的絕對路徑，移機後請改用解壓後相對路徑。
 
+下載程式目前先嘗試規劃中的 GitHub Release 資產，找不到時使用 repo 已追蹤的 Git LFS 檔案。若不需要所有圖片，可執行 `python3 scripts/fetch_datasets.py --only git_dataset.zip`；下載狀態以每檔 SHA-256 為準。只做 CPU 驗算報告數字時不需下載圖片：`python3 scripts/verify_reported_numbers.py`，數字來源見 [REPORT_SOURCES.md](REPORT_SOURCES.md)。
+
 ## 2. BLIP 模型重建與 CPU 檢查
 
 ```bash
-export PY=/workspace/projects/couser/environments/attackvlm/bin/python
+export PY=/path/to/compatible-attackvlm-env/bin/python
 $PY runtime/blip/tools/export_detector_models.py \
   --data-root runtime/blip/reference_data/project \
   --output /tmp/blip_model_reexport \

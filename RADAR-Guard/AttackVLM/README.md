@@ -8,6 +8,9 @@
 - [SDS_AttackVLM.md](SDS_AttackVLM.md)：本分支的模組、資料流與網頁介面。
 - [DATASETS.md](DATASETS.md)：四個資料 ZIP 的組成與情境定義。
 - [MODELS.md](MODELS.md)：SVM 評估模型、部署模型及外部預訓練權重的區別。
+- [REPORT_SOURCES.md](REPORT_SOURCES.md)：報告數字對應的正式結果、情境名稱與 CPU 驗算指令。
+- [REPRODUCTION_STATUS.md](REPRODUCTION_STATUS.md)：目前可重建範圍，以及從頭重跑仍缺少的程式與驗收。
+- [scripts/fetch_datasets.py](scripts/fetch_datasets.py)：AttackVLM 四份資料下載與 SHA-256 檢查；Release 尚未驗證前沿用 Git LFS。
 
 | 位置 | 內容 |
 | --- | --- |
