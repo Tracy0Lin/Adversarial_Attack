@@ -1,15 +1,152 @@
-# Adversarial_Attack
+# RADAR-Guard：多模態對抗攻擊與雙階段防禦
 
-本 repository 收錄 RADAR-Guard 專題的兩條攻擊實驗線與網站程式。目前以各分支文件說明可重建範圍；整合網站與完整資源下載入口仍須依老師的補強清單整理，根目錄舊版 `Web/` 尚不能當作最終整合網站。
+> **草稿（2026-12-06）**：標示【待補】的欄位要等對應項目完成或由負責人確認後再填。
 
-## AttackVLM（廖敏涵）
+RADAR-Guard 是畢業專題的成果 repo。專題以兩條攻擊線檢驗視覺語言模型（VLM）的弱點，再用同一套雙階段防禦處理：
 
-- [AttackVLM 交付與操作入口](RADAR-Guard/AttackVLM/README.md)
-- [報告數字 → 結果檔 → CPU 驗算](RADAR-Guard/AttackVLM/REPORT_SOURCES.md)：執行 `python3 RADAR-Guard/AttackVLM/scripts/verify_reported_numbers.py`。
-- 程式的 `natural` 對應自然情境；`stress` 對應平衡式壓力測試；純攻擊沿用壓力測試的 1,000 張攻擊側結果，並非獨立抽樣。
-- 單張影像的攻擊與防禦命令列目前只有 BLIP。GIT 與 ViT-GPT2 交付正式腳本、結果與四維特徵層級的 SVM 計分；網站尚未接入兩者的圖片流程。
+- **第一階段（TC-VAD）**：把影像旋轉 ±5° 後重新產生描述，比較描述之間的語意角距離，再用 SVM 判斷風險高低。
+- **第二階段（SSS）**：中風險影像經高斯濾波修復，並用答案翻轉偵測確認處置。
 
-## 其他交付
+| 攻擊線 | 方法 | 受測模型 | 負責人 | 分支文件 |
+| --- | --- | --- | --- | --- |
+| VLAttack | 視覺模態黑盒遷移攻擊（BSA PGD） | BLIP-VQA；Florence-2 為跨模型驗證 | 林明玉 | [RADAR-Guard/VLAttack/README.md](RADAR-Guard/VLAttack/README.md) |
+| AttackVLM | 白盒語意扭曲 | BLIP；GIT-large-COCO、ViT-GPT2 為跨模型驗證 | 廖敏涵 | [RADAR-Guard/AttackVLM/README.md](RADAR-Guard/AttackVLM/README.md) |
+| 整合網站 | 兩條攻擊線的上傳、風險分流與處置介面 | — | 羅翊瑄 | 【待補】整合版尚未進 repo，見「已知問題」 |
 
-- [VLAttack 分支](RADAR-Guard/VLAttack/README.md)
-- `Web/`、`Web拷貝/` 為先前網站程式；整合版應由負責網站的組員從實際運行主機匯入後另行驗收。
+## 目錄地圖
+
+```text
+.
+├── README.md                         # 本文件
+├── RADAR-Guard/
+│   ├── VLAttack/                     # 正式交付：VLAttack 系統、實驗程式、資料、模型、驗證工具
+│   └── AttackVLM/                    # 正式交付：AttackVLM 三個模型的程式、資料、模型、結果
+├── Web/                              # 9 月的網站雛形，不是最終整合版（待 A2 取代）
+├── Web拷貝/                          # 舊版備份，待清理（A3）
+├── 羅必達test/                       # 舊版測試，待清理（A3）
+└── RADAR-Guard_GitHub補強修正清單.md   # 補強工作清單
+```
+
+正式交付只有 `RADAR-Guard/` 底下兩個資料夾。`Web/`、`Web拷貝/`、`羅必達test/` 是已淘汰的舊檔，請不要依它們重建系統。
+
+## 可重建程度
+
+| 目標 | 狀態 | 說明 |
+| --- | --- | --- |
+| 以 CPU 驗算報告數字 | 可以 | 兩條攻擊線各有驗算腳本，不需要 GPU、權重或圖片。見「快速開始 A」 |
+| VLAttack 單獨網頁 | 部分 | 程式、SVM 與 7 個展示案例齊全，需自行下載 BLIP 權重；尚無乾淨環境的安裝紀錄 |
+| AttackVLM 單張攻擊與防禦 | 部分 | 只有 BLIP 的命令列工具，需要 GPU 與 LAVIS 環境；GIT、ViT-GPT2 只有四維特徵層級的計分 |
+| 報告第五章的整合平台 | 不可以 | 整合版網站不在 repo 內 |
+| 從頭重跑全部實驗 | 不可以 | 缺少的程式與資料見「已知問題」 |
+
+## 環境
+
+三套環境各自獨立，請分開建立。
+
+| 用途 | Python | 主要套件 | 環境檔 |
+| --- | --- | --- | --- |
+| 驗算報告數字（VLAttack） | 3.10 或 3.11 | scikit-learn 1.6.1、numpy 1.26.4、pandas 2.3.3、joblib 1.6.0 | [requirements.txt](RADAR-Guard/VLAttack/requirements.txt) |
+| VLAttack 網頁與推論 | 3.10.11 | PyTorch 2.2.2、scikit-learn 1.6.1 | [requirements.txt](RADAR-Guard/VLAttack/requirements.txt) |
+| VLAttack 實驗 | 3.10.11 | PyTorch 1.13.1、scikit-learn 1.7.2 | [requirements_experiment.txt](RADAR-Guard/VLAttack/requirements_experiment.txt)、[environment.yaml](RADAR-Guard/VLAttack/environment.yaml) |
+| AttackVLM | 3.9 | PyTorch 2.5.1+cu121、LAVIS 1.0.2 | 【待補】目前只有環境清點檔 `runtime/blip/environment/requirements.reference.txt`，尚不能一鍵安裝 |
+
+## 外部資源
+
+程式碼、結果表與 SVM 模型在 repo 內；權重、公開資料集與大型圖片檔不在 Git 內。
+
+- **下載腳本**：【待補】`tools/fetch_assets.py` 尚未加入 repo（A6）。完成後，在此說明 `--list`、`--group`、`--verify` 的用法。
+- **BLIP 權重**（Salesforce 官方，不需申請）：下載網址與 SHA-256 見 [VLAttack README](RADAR-Guard/VLAttack/README.md) 的「BLIP 預訓練權重」。放在 `BLIP_attack/checkpoints/`，或設定環境變數 `VLATTACK_CHECKPOINTS_DIR`。
+- **Hugging Face 模型**：`all-MiniLM-L6-v2`、`bert-base-uncased`、Florence-2、GIT、ViT-GPT2 在首次執行時自動下載。MiniLM 與 Florence-2 已固定為實驗當時的 revision，可用 `MINILM_REVISION`、`FLORENCE_LARGE_REVISION`、`FLORENCE_LARGE_FT_REVISION` 覆蓋。
+- **Stable Diffusion v1.4**：只有重新產生目標影像時才需要，且需先在 Hugging Face 同意授權（目前缺少產生程式，見「已知問題」）。
+- **公開資料集**：COCO、VQAv2 請從官方網站下載並遵守其使用條款。VQAv2 標註網址為 `https://cvmlp.s3.amazonaws.com/vqa/mscoco/vqa/v2_Annotations_Val_mscoco.zip`。
+- **實驗圖片（私有 Release）**：本 repo 為私有。取得存取權、安裝 [GitHub CLI](https://cli.github.com) 並執行 `gh auth login` 後：
+
+  ```bash
+  gh release download vlattack-data-v1 --repo Tracy0Lin/Adversarial_Attack --dir release_zips_download
+  ```
+
+  Release `vlattack-data-v1` 已有 VLAttack 的 11 個 zip（雜湊見 `RADAR-Guard/VLAttack/實驗/資料/release_zips/SHA256SUMS.txt`），以及原本就在的 AttackVLM 4 個資料 zip。AttackVLM 的資料目前文件仍寫 Git LFS，是否改由 Release 下載待廖敏涵確認（A5）。
+
+放置路徑：腳本的預設值為 `external_assets/`，也可以用各腳本的環境變數指定。
+
+## 快速開始
+
+### A. 以 CPU 驗算報告數字（不需要 GPU）
+
+```bash
+git clone https://github.com/Tracy0Lin/Adversarial_Attack.git
+cd Adversarial_Attack
+
+# VLAttack：395 項檢查，結果寫入 reproduction_audit.json
+python RADAR-Guard/VLAttack/重算工具/reproduction_audit/verify_reported_numbers.py
+
+# AttackVLM：三個模型的自然／壓力情境
+python3 RADAR-Guard/AttackVLM/scripts/verify_reported_numbers.py
+```
+
+VLAttack 驗證結果（2026-11-27）：395 項中 388 項相符、4 項不一致、3 項略過，說明見 [reproduction_audit/README.md](RADAR-Guard/VLAttack/重算工具/reproduction_audit/README.md)。AttackVLM 套件需求請見 [MU.md](RADAR-Guard/AttackVLM/MU.md)。
+
+repo 放在很深的資料夾時（完整路徑超過 260 字元），Windows 上 Python 會讀不到部分檔案。請放在較短的路徑，或開啟 Windows 長路徑支援。
+
+### B. 啟動 VLAttack 網頁
+
+需要 GPU 與 BLIP 權重。操作步驟見 [系統操作手冊](RADAR-Guard/VLAttack/文件/系統操作手冊.md)。主要環境變數：
+
+| 變數 | 用途 |
+| --- | --- |
+| `VLATTACK_ROOT` | 含 `BLIP_attack` 與 `cleverhans` 的資料夾 |
+| `VLATTACK_CHECKPOINTS_DIR` | 三個 BLIP `.pth` 所在資料夾 |
+
+網頁入口為 `RADAR-Guard/VLAttack/系統/1_系統完整程式/app.py`（port 5005）。命令列版為同資料夾的 `radar_guard_cli.py`。【待補】在乾淨機器上的安裝紀錄。
+
+### C. AttackVLM 單張攻擊與防禦（BLIP）
+
+需要 GPU、LAVIS 與 CLIP。步驟見 [MU.md](RADAR-Guard/AttackVLM/MU.md)，入口為 `RADAR-Guard/AttackVLM/runtime/blip/tools/run_attack_cli.py` 與 `defend_cli.py`。
+
+## 硬體需求
+
+| 用途 | 需求 |
+| --- | --- |
+| CPU 驗算 | 一般電腦，不需 GPU |
+| VLAttack 網頁與攻擊、AttackVLM 單張攻擊與防禦 | NVIDIA GPU。【待補】顯示卡型號與記憶體用量（待 B6 端到端驗收記錄） |
+| 磁碟 | BLIP 權重約 4.5 GB；AttackVLM 資料 zip 共約 2.9 GB；VLAttack 圖片 zip 共約 13 GB（11 個） |
+
+## 報告數字對照
+
+【待補】完整的「報告表號 → 資料檔 → 計算腳本」對照表（A7）。目前可用的出處：
+
+| 報告內容 | 出處 |
+| --- | --- |
+| VLAttack 的攻擊成效、Stage 1 與 Stage 2 數字 | [VLAttack README](RADAR-Guard/VLAttack/README.md) 的「核心實驗驗證摘要」，以及 [reproduction_audit.json](RADAR-Guard/VLAttack/重算工具/reproduction_audit/reproduction_audit.json) |
+| AttackVLM 三個模型的數字與情境名稱 | [REPORT_SOURCES.md](RADAR-Guard/AttackVLM/REPORT_SOURCES.md) |
+
+## 已知問題
+
+### 報告數字
+
+- VLAttack 實驗一、實驗三的防禦後 ASR，計分表為 24.0%、35.9%，與報告的 24.1%、36.0% 差 0.1 個百分點。
+- VLAttack 實驗二的 40.9% 來自依題號分組的三折流程；與實驗一、三相同的主流程（依照片分組五折）為 39.5%。【待補】最後採用的數字（A7）。
+- AttackVLM 的程式情境 `natural` 對應報告的自然情境，`stress` 對應平衡式測試。純攻擊沿用壓力測試攻擊側的 1,000 張結果，不是獨立抽樣。
+
+### 缺少的程式與資料（受影響的結果無法從頭重跑）
+
+- **VLAttack 五折模型與每折測試 ID**：當時沒有存檔。分折方式為 `GroupKFold(n_splits=5)`、依 `photo_id` 分組、不洗牌，搭配 RBF SVC（C=1、`class_weight=balanced`），結果是確定性的，目前尚未重新訓練。repo 內只有 3 個 `.joblib`。
+- **Stable Diffusion 目標影像生成程式**：未找到產生 AttackVLM 目標圖的程式、prompt 與 seed，無法重建一模一樣的目標圖。
+- **AttackVLM 十二組濾波選參、三種情境與消融的啟動與彙整腳本**：只保留正式輸出與部分腳本。
+- **整合版網站**：在原實驗主機上，不在 repo 內。根目錄 `Web/` 是 9 月的雛形。
+
+### 非原檔的腳本
+
+VLAttack 有 8 支腳本在原電腦找不到原檔，另有 1 支為事後還原版。清單與說明見 [VLAttack README](RADAR-Guard/VLAttack/README.md) 的「無法復原或需要注意的項目」。
+
+- 找不到原檔：`requirements_experiment.txt`、`2_訓練/train_stage1_svm.py`、`3_評估/compute_rpf1.py`、`3_評估/run_rotation_cos_vs_ang.py`、`4_報告產生/實驗二_cos_vs_角距_圖表/build_exp2_excel_and_figures.py`、`radar_guard_cli.py`、`vlattack_gpu_worker.py`、`templates/vlattack.html`。
+- 還原版：`3_評估/regen_c1c7_by_difficulty.py`，已確認可重現全部 72 列。
+
+### 路徑與環境
+
+- VLAttack 分支的可執行程式已移除寫死的個人路徑，改用環境變數。AttackVLM 的 `scripts_original/` 與 `scripts/formal_runs/` 仍保留原實驗主機的 `/workspace/` 路徑（原始快照），重跑前需依 [MU.md](RADAR-Guard/AttackVLM/MU.md) 調整。
+- `captioners.py` 預設的 gemma3 描述服務位址（`AIAGENT_BASE_URL`）是校內主機，外部無法使用；只影響該描述器，不影響其他流程。
+
+## 授權與使用條款
+
+【待補】`THIRD_PARTY_LICENSES.md`（C1）。在此之前請注意：COCO 影像版權歸原作者，BLIP、CLIP、Florence-2、GIT、ViT-GPT2、Stable Diffusion 與 VQAv2 各有授權與使用條款，使用前請查閱官方頁面。
