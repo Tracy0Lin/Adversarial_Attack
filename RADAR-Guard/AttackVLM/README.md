@@ -23,6 +23,7 @@
 | `scripts_original/formal_runs/` | GIT／ViT-GPT2 正式輸出中保存的攻擊、描述、特徵與評估腳本；原樣快照，不能直接當作可攜入口。 |
 | `scripts/generate_cross_model_captions.py` | 新整理的 GIT／ViT-GPT2 21 句描述入口；輸入、輸出路徑由參數指定，待 GPU 實測。 |
 | `scripts/extract_cross_model_features.py` | 從上述 JSON 擷取 CLIP ViT-B/32 四維角距特徵，支援純 CPU 的描述資料檢查；待 GPU 與正式結果比對。 |
+| `scripts/score_cross_model_batch.py` | 將四維特徵交給同模型、同情境的已驗證部署 SVM 批次分流；輸出不等於五折評估或修復成效。 |
 | `models/blip/` | 自然、壓力情境各五個五折模型及一個另行訓練的部署模型。 |
 | `models/git/`、`models/vitgpt2/` | 各情境五折評估模型，以及自然、壓力情境各一個全資料部署 SVM。 |
 | `scripts/train_deployment_svm.py`、`scripts/score_detector_features.py` | GIT／ViT-GPT2 部署 SVM 匯出及四維特徵計分工具。 |

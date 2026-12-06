@@ -102,7 +102,18 @@ $PY scripts/score_detector_features.py \
   --d-center 0.1 --d-iqr 0.1 --d-tail 0.1 --d-q95 0.1
 ```
 
-ViT-GPT2 改傳 `models/vitgpt2/natural/deployment.joblib`。這是特徵級模型接口；從新圖片產生 GIT／ViT-GPT2 描述與特徵的批次腳本仍須依新環境調整路徑。現有網頁只提供 BLIP 的影像級單張防禦流程。
+ViT-GPT2 改傳 `models/vitgpt2/natural/deployment.joblib`。此單筆介面只接受已算好的四維特徵；新圖片的描述與特徵可依第 5 節兩支入口程式分別產生，但尚待 GPU 重跑驗收。
+
+GIT／ViT-GPT2 的新批次部署計分入口可以讀取上一節的完整特徵 JSON，核對模型旁的 manifest 與完整 SHA-256 後輸出逐筆風險及 low／medium／high 分流。新機器可先用 `--inspect-only` 在 CPU 驗證四個已存正式特徵檔，不會載入 joblib 或寫檔。以下是**新特徵上的部署推論**示例，不會執行第二階段修復，也不能用輸出計算舊五折 OOF 成績：
+
+```bash
+$PY scripts/score_cross_model_batch.py --model git --scenario natural \
+  --features /tmp/git_natural_new/features/angular_features_1000pairs.json \
+  --deployment-model models/git/natural/deployment.joblib \
+  --output /tmp/git_natural_new/deployment_scores.json --count 1000 --inspect-only
+```
+
+通過後移除 `--inspect-only` 才計分。壓力情境改 `--scenario stress` 和對應部署模型；ViT-GPT2 改 `--model vitgpt2`。正式結果的五折分數只能使用配對留出折模型重播，部署模型是全 2,000 筆資料重訓，沒有獨立測試成績。網頁目前也只有 BLIP 的影像級單張防禦流程。
 
 ## 7. 網頁交接
 
