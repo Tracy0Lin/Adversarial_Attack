@@ -30,10 +30,19 @@ THIS_FILE = Path(__file__).resolve()
 BLIP_OUTPUT = THIS_FILE.parent
 ROOT = BLIP_OUTPUT / "VQA" / "multi_captioner"
 OUT_DIR = BLIP_OUTPUT / "VQA" / "rotation_cos_vs_ang"
-MODEL_DIR = Path(os.environ.get("VLATTACK_MINILM_DIR") or (
-    r"C:\Users\tracy\.cache\huggingface\hub\models--sentence-transformers--all-MiniLM-L6-v2"
-    r"\snapshots\1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
-))
+MINILM_REVISION = "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"  # 實驗當時使用的快照
+
+
+def _minilm_dir():
+    """VLATTACK_MINILM_DIR 指定本機資料夾；未設定時從 Hugging Face 下載固定 revision。"""
+    env = os.environ.get("VLATTACK_MINILM_DIR")
+    if env:
+        return Path(env)
+    from huggingface_hub import snapshot_download
+    return Path(snapshot_download("sentence-transformers/all-MiniLM-L6-v2", revision=MINILM_REVISION))
+
+
+MODEL_DIR = _minilm_dir()
 EXPS = ("exp1", "exp2", "exp3")
 STATS = ("d_center", "d_iqr", "d_tail", "d_q95")
 COS_COLS = [f"{name}_cos" for name in STATS]

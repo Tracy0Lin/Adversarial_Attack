@@ -3,17 +3,18 @@
 from __future__ import annotations
 
 import json
+import os
 from collections import Counter, defaultdict
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-OUT = Path("/workspace/radar_dossier/check_c1c4")
-SCORED = Path("/workspace/radar/BLIP_attack/output/VQA/multi_captioner")
-ASR = Path("/workspace/radar_dossier/asr_redefine/per_question.csv")
-ANN_VAL = Path("/workspace/vqa_ann/v2_mscoco_val2014_annotations.json")
-ANN_TRAIN = Path("/workspace/vqa_ann/v2_mscoco_train2014_annotations.json")
+OUT = Path(os.environ.get("VLATTACK_C1C4_OUT", "check_c1c4"))
+SCORED = Path(os.environ.get("VLATTACK_VQA_OUT", "external_assets/VQA_output")) / "multi_captioner"
+ASR = Path(os.environ.get("VLATTACK_ASR_CSV", "asr_redefine/per_question.csv"))
+ANN_VAL = Path(os.environ.get("VLATTACK_VQA_ANN", "external_assets/vqa_ann")) / "v2_mscoco_val2014_annotations.json"
+ANN_TRAIN = Path(os.environ.get("VLATTACK_VQA_ANN", "external_assets/vqa_ann")) / "v2_mscoco_train2014_annotations.json"
 
 TABLE = {
     "exp1": {"n": {"C1": 137, "C2": 78, "C3": 82, "C4": 164},

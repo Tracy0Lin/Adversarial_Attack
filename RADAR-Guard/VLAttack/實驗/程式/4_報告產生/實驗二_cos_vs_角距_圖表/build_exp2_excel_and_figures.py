@@ -39,7 +39,7 @@ from openpyxl.chart.label import DataLabelList
 # ---------------------------------------------------------------------------
 # Paths (read-only sources)
 # ---------------------------------------------------------------------------
-ARCHIVE = Path(os.environ.get("VLATTACK_COSANG_ARCHIVE", "/workspace/radar_dossier/cos_vs_angular_20261123_archive/05_formal_1122_rerun"))
+ARCHIVE = Path(os.environ.get("VLATTACK_COSANG_ARCHIVE", "external_assets/05_formal_1122_rerun"))
 SRC_FEAT = ARCHIVE / "outputs" / "exp2_features.csv"
 SRC_OOF = ARCHIVE / "outputs" / "oof_scores.csv"
 SRC_BOOT = ARCHIVE / "outputs" / "bootstrap_delta.csv"

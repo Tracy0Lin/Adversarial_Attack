@@ -1,11 +1,11 @@
 """ASR redefinition (option 3): reference = VQAv2 human answers. CPU only, reads existing outputs."""
-import json, re, sys
+import json, os, re, sys
 from pathlib import Path
 import numpy as np, pandas as pd
 
 OUT = Path(__file__).resolve().parent
-BASE = Path("/workspace/radar_dossier/code/VLAttack_final/BLIP_attack/output/VQA")
-ANN = Path("/workspace/vqa_ann")
+BASE = Path(os.environ.get("VLATTACK_VQA_OUT", "external_assets/VQA_output"))
+ANN = Path(os.environ.get("VLATTACK_VQA_ANN", "external_assets/vqa_ann"))
 SRC = {
  ("BLIP-VQA", "exp1"): BASE/"multi_captioner/exp1/blip/sigma08_fixed/rows_scored.csv",
  ("BLIP-VQA", "exp2"): BASE/"multi_captioner/exp2/blip/sigma08_fixed/rows_scored.csv",

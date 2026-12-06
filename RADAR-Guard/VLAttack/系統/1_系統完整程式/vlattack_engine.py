@@ -58,13 +58,9 @@ def _root_candidates() -> list[Path]:
         candidates.append(Path(env))
     candidates.extend(
         [
-            Path("/workspace/Web/VLAttack"),
             beside_site / "VLAttack",
             beside_site,
-            Path("/workspace/Web"),
-            Path("/workspace/projects/couser/VLAttack"),
-            Path(r"C:\Users\tracy\github\VLAttack"),
-            Path(r"C:\Users\tracy_aboikg6\OneDrive\Desktop\program\VLAttack_zip"),
+            beside_site.parent / "VLAttack",
         ]
     )
     unique = []
@@ -94,33 +90,22 @@ def _locate(relative: tuple[str, ...], extras: list[Path] | None = None) -> Path
 
 _CKPT_DIR_ENV = os.environ.get("VLATTACK_CHECKPOINTS_DIR", "").strip()
 _CKPT_EXTRAS = [Path(_CKPT_DIR_ENV)] if _CKPT_DIR_ENV else []
-_CKPT_EXTRAS.append(Path(r"C:\Users\tracy\github\VLAttack\BLIP_attack\checkpoints"))
 
-# The three BLIP checkpoints (resolved from VLATTACK_CHECKPOINTS_DIR, VLATTACK_ROOT, or C:\Users\tracy\github\VLAttack).
+# The three BLIP checkpoints (resolved from VLATTACK_CHECKPOINTS_DIR or VLATTACK_ROOT).
 PRETRAIN_WEIGHTS = _locate(
     ("BLIP_attack", "checkpoints", "model_base_14M.pth"),
-    [d / "model_base_14M.pth" for d in _CKPT_EXTRAS]
-    + [Path(r"C:\Users\tracy_aboikg6\OneDrive\Desktop\program\VLAttack_Data\models\model_base.pth")],
+    [d / "model_base_14M.pth" for d in _CKPT_EXTRAS],
 )
 VQA_WEIGHTS = _locate(
     ("BLIP_attack", "checkpoints", "model_vqa.pth"),
-    [d / "model_vqa.pth" for d in _CKPT_EXTRAS]
-    + [Path(r"C:\Users\tracy_aboikg6\OneDrive\Desktop\program\VLAttack_Data\models\model_vqa.pth")],
+    [d / "model_vqa.pth" for d in _CKPT_EXTRAS],
 )
 CAPTION_WEIGHTS = _locate(
     ("BLIP_attack", "checkpoints", "model_base_caption_capfilt_large.pth"),
     [d / "model_base_caption_capfilt_large.pth" for d in _CKPT_EXTRAS],
 )
-ANSWER_LIST = _locate(
-    ("BLIP_attack", "annotation", "answer_list.json"),
-    [Path(r"C:\Users\tracy_aboikg6\OneDrive\Desktop\program\VLAttack_Data\annotation\answer_list.json")],
-)
-STAGE1_CSV = _locate(
-    ("BLIP_attack", "output", "VQA", "exp1_mixed1000", "tcvad_stage1_4_academic_dataset.csv"),
-    [
-        Path(r"C:\Users\tracy\github\VLAttack_final\BLIP_attack\output\VQA\exp1_mixed1000\tcvad_stage1_4_academic_dataset.csv"),
-    ],
-)
+ANSWER_LIST = _locate(("BLIP_attack", "annotation", "answer_list.json"))
+STAGE1_CSV = _locate(("BLIP_attack", "output", "VQA", "exp1_mixed1000", "tcvad_stage1_4_academic_dataset.csv"))
 if PRETRAIN_WEIGHTS.is_file():
     BLIP_ROOT = PRETRAIN_WEIGHTS.parent.parent
     VLATTACK_ROOT = BLIP_ROOT.parent
@@ -159,7 +144,7 @@ def _use_local_cleverhans() -> None:
             "找不到實驗用的 cleverhans.torch。"
             f"已找過 {VLATTACK_ROOT / 'cleverhans' / 'torch'} 和 "
             f"{VLATTACK_ROOT / 'cleverhans' / 'cleverhans' / 'torch'}。"
-            "VLATTACK_ROOT 請指到 /workspace/Web/VLAttack"
+            "請把環境變數 VLATTACK_ROOT 指到含 BLIP_attack 與 cleverhans 的 VLAttack 資料夾"
         )
     root = str(parent)
     sys.path[:] = [item for item in sys.path if item not in {root, str(VLATTACK_ROOT / "cleverhans"), str(CLEVERHANS_ROOT)}]

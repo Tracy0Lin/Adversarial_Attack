@@ -238,5 +238,5 @@ export VLATTACK_CHECKPOINTS_DIR=/data/models/blip    # Linux / macOS
 - **Florence_victim 的 Exp1 與 Exp2 計分表逐位元相同**（`vqa_florence2` 與 `sigma08_fixed` 都是），Exp3 不同。
 - **Florence_victim `exp1_mixed1000/visual_results` 有 2,803 張 PNG、涵蓋 1,803 個 question id**（不是 1,000 對），且沒有 `dataset_manifest.csv`。
 - **Exp1 翻轉偵測**不缺資料：`steps100_alpha0.002_run1000/sss_per_theta_raw.csv` 加 `answer_flip_detector.py` 重算後，σ = 1.5 的 TPR 40.66%、FPR 5.32%、`theta_det_sweep.csv`、`flip_count_per_sample.csv`、`theta_det.json` 都與原檔一致。
-- **VQAv2 官方標註**（`重算工具/asr_redefine` 需要）：`https://s3.amazonaws.com/cvmlp/vqa/mscoco/vqa/v2_Annotations_Val_mscoco.zip`（10,518,930 bytes，SHA-256 `0caae7c8d1dafd852727f5ac046bc1efca9b72026bd6ffa34fc489f3a7b3291e`），解壓後得 `v2_mscoco_val2014_annotations.json`（171,762,489 bytes）。檔案太大，不放 repo。
+- **VQAv2 官方標註**（`重算工具/asr_redefine` 需要）：`https://cvmlp.s3.amazonaws.com/vqa/mscoco/vqa/v2_Annotations_Val_mscoco.zip`（10,518,930 bytes，SHA-256 `0caae7c8d1dafd852727f5ac046bc1efca9b72026bd6ffa34fc489f3a7b3291e`），解壓後得 `v2_mscoco_val2014_annotations.json`（171,762,489 bytes）。檔案太大，不放 repo。
 - `steps100_alpha0.002_run1000/visual_results`（53,076 張，約 17 GB）確認存在，但不上傳。

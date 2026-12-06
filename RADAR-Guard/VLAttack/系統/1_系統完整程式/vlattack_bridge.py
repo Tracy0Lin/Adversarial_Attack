@@ -11,7 +11,7 @@ CATALOG_PATH = ROOT / "data" / "vlattack_demo" / "catalog.json"
 DEFAULT_VLATTACK_ROOT = Path(
     os.environ.get(
         "VLATTACK_ROOT",
-        r"C:\Users\tracy_aboikg6\OneDrive\Desktop\program\VLAttack_zip",
+        str(ROOT / "VLAttack"),
     )
 )
 
