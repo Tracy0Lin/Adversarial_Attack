@@ -1,0 +1,35 @@
+{
+  "archive_name": "AttackVLM_SD14_formal1000_20261206.tar.gz",
+  "archive_sha256": "b5dec02f335a09344716e5d4db67371412554db8de4effcd02fdd3fe2c583012",
+  "files": [
+    {
+      "canonical_lf_sha256": "53d0f9f13852a2503fa77665e7687cd8985d1fa0334b4618d37a2f37e8ce966a",
+      "canonical_lf_size_bytes": 52979,
+      "path": "captions/target_captions_1000.txt",
+      "sha256": "53d0f9f13852a2503fa77665e7687cd8985d1fa0334b4618d37a2f37e8ce966a",
+      "size_bytes": 52979
+    },
+    {
+      "canonical_lf_sha256": "496b37f7c67a4b82499d9ebdfad74915f665bcd5df23bc9638d1808720765963",
+      "canonical_lf_size_bytes": 1225181,
+      "path": "manifests/coco1000_attack_manifest.json",
+      "sha256": "496b37f7c67a4b82499d9ebdfad74915f665bcd5df23bc9638d1808720765963",
+      "size_bytes": 1225181
+    },
+    {
+      "canonical_lf_sha256": "5f8c6e3b46f7f7c9a96bfaa04716fff7eb54ad5aaae9671eb95b845f8e7389e1",
+      "canonical_lf_size_bytes": 798865,
+      "path": "formal1000/sd14_target_1000_pairing.json",
+      "sha256": "5f8c6e3b46f7f7c9a96bfaa04716fff7eb54ad5aaae9671eb95b845f8e7389e1",
+      "size_bytes": 798865
+    },
+    {
+      "path": "logs/sd14_target_1000_fixed_pythonpath_20260812_003104.log.gz",
+      "sha256": "0234e8e918cad2e9e3faab1693f885719b1d83318d273bfc52487f63278bf312",
+      "size_bytes": 4240315,
+      "stored_gzip_sha256": "9842165251e0a801372335067a89e398629a2b9cd710e7ae98a61bb9c9f4aa1e"
+    }
+  ],
+  "pairing_archive_name": "AttackVLM_SD14_pairing_20261206.tar.gz",
+  "pairing_archive_sha256": "1f7d0256ce53089e6e2077b64923c441c33c68976b94acc2f11e8421003e89ac"
+}

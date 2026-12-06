@@ -1,0 +1,33 @@
+{
+  "archive_name": "AttackVLM_SD14_sources_20261206.tar.gz",
+  "archive_sha256": "8f22130ad3fa62f71d1863de206b19fba3a845118152ae34fa8e17a74793ab90",
+  "formal1000_archive_name": "AttackVLM_SD14_formal1000_20261206.tar.gz",
+  "formal1000_archive_sha256": "b5dec02f335a09344716e5d4db67371412554db8de4effcd02fdd3fe2c583012",
+  "source_files": [
+    {
+      "path": "formal_tests/paper_coco1000_v1/scripts/run_sd14_target_1000_resume.sh",
+      "sha256": "954c3736569e7b1ae2eeb6fb507390898bc6e2dd70d32adae67eaaca988099d8",
+      "size_bytes": 4560
+    },
+    {
+      "path": "formal_tests/paper_coco1000_v1/scripts/run_sd14_target_smoke5.sh",
+      "sha256": "8be5b00fecdf7a37e55b63970b55c8cbb9bcc85d483f551c4c1fc9f5ca28a115",
+      "size_bytes": 6366
+    },
+    {
+      "path": "formal_tests/paper_coco1000_v1/scripts/txt2img_coco_per_prompt_seed.py",
+      "sha256": "79ae36fa74e702444f215e6250d6881b7bbd8b47e238f531bc70f5c827e6ff60",
+      "size_bytes": 12815
+    },
+    {
+      "path": "formal_tests/paper_official_50_v1/data/official_sd_scripts/txt2img_coco.py",
+      "sha256": "486cea2b0488086b564fea74235132123975f55dfdf241966f6376027fd8ad38",
+      "size_bytes": 12541
+    },
+    {
+      "path": "formal_tests/paper_random_5samples_seed2023_v1/official_resources/txt2img_coco.py",
+      "sha256": "486cea2b0488086b564fea74235132123975f55dfdf241966f6376027fd8ad38",
+      "size_bytes": 12541
+    }
+  ]
+}
