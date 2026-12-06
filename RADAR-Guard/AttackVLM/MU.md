@@ -71,7 +71,17 @@ $PY scripts/generate_cross_model_captions.py --model git \
   --output-root /tmp/git_natural_new --count 1000 --inspect-only
 ```
 
-ViT-GPT2 改用 `--model vitgpt2`、`extracted/vitgpt2/` 下的對應資料夾及另一個輸出根目錄。檢查模式不載入模型或寫入輸出。新入口採用舊腳本的 224×224、10 種旋轉、10 種縮放與四束確定性描述設定，依圖片 ID 儲存 42 句描述；它是**新實作**，尚未在 GPU 逐筆比對歷史腳本結果。後續 CLIP 特徵擷取、SVM 五折與風險分流仍需另製可攜的圖片級整體執行器，不能只憑本入口宣稱 GIT／ViT-GPT2 全流程已可重現。
+ViT-GPT2 改用 `--model vitgpt2`、`extracted/vitgpt2/` 下的對應資料夾及另一個輸出根目錄。檢查模式不載入模型或寫入輸出。新入口採用舊腳本的 224×224、10 種旋轉、10 種縮放與四束確定性描述設定，依圖片 ID 儲存 42 句描述；它是**新實作**，尚未在 GPU 逐筆比對歷史腳本結果。後續 SVM 五折、完整風險分流與修復仍需另製可攜的圖片級整體執行器，不能只憑本入口宣稱 GIT／ViT-GPT2 全流程已可重現。
+
+描述生成後，使用另一個可攜入口讀取合併 JSON，以 CLIP ViT-B/32 編碼文字並計算與原實驗同形狀的 `features_all`、`features_rotation`、`features_resize`。先以 `--inspect-only` 驗證 2,000 筆紀錄、1,000 組配對和 21 句順序，此模式不載入 GPU 套件或寫檔：
+
+```bash
+$PY scripts/extract_cross_model_features.py --model git \
+  --captions /tmp/git_natural_new/captions/git_large_coco_21captions_1000pairs.json \
+  --output-root /tmp/git_natural_new --count 1000 --inspect-only
+```
+
+移除 `--inspect-only` 後會載入 CLIP；如果離線環境已有本機 ViT-B/32 權重，可加 `--clip-checkpoint /path/to/ViT-B-32.pt`。正式輸出在 `--output-root/features/` 的 JSON、CSV 和摘要。ViT-GPT2 請改 `--model vitgpt2` 及相應輸入路徑。四維計算已與封存舊程式的函式在 CPU 上比較；仍須在 GPU 將**同一批描述**編碼所得特徵逐筆對照保存的正式輸出，再進行完整分流和修復驗收。因此此入口的輸出目前不可當作新量測的報告成績。
 
 找回的 BLIP 12 組 SSS 原始執行順序、逐案輸入與結果檔名見 [SSS_SOURCES.md](SSS_SOURCES.md)。原始檔保存在 `scripts_original/` 並以 SHA-256 對照，正式校準中間結果另在 `results/blip/.../formal/calibration/`。在本目錄可執行 `python3 scripts/verify_sss_calibration.py`，不用 GPU 便能從保存的 4,200 筆逐案分數重算五折排名與 350 筆留出折結果；此指令不會重新生成影像、描述或 IQP。若 Windows 套用 patch 時更改了校準檔換行，在提交前執行 `python3 scripts/verify_sss_calibration.py --restore-original-newlines` 可在核對內容後還原封存的原始位元組。歷史 GPU 腳本仍有舊主機絕對路徑，在新機器不能直接當作圖像級重跑入口。
 
