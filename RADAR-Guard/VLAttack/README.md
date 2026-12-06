@@ -219,9 +219,9 @@ export VLATTACK_CHECKPOINTS_DIR=/data/models/blip    # Linux / macOS
 
 `regen_c1c7_by_difficulty.py` 是 **2026-11-27 還原的版本，不是原始產生程式**。產生 `question_difficulty/c1c7_by_difficulty.csv` 的原始腳本已遺失（原電腦所有 `.py`／`.ipynb`／`.md` 都找不到）。這支腳本依 `文件/成果報告/2026-11-09_難度與C1到C7.md` 的實驗主表規則重建：高風險擋下、低風險放行、中風險只糊 σ = 0.8；BLIP 的答案跟 `original_prediction` 比，Florence 跟 `ground_truth` 比。它用 `rows_scored.csv` 與難度標註重算，**72 列結果與原檔完全一致（0 列不同）**。檔案開頭有「RECONSTRUCTED」標記。
 
-### 尚未上傳的 Release 圖片（計畫放進 `vlattack-data-v1`）
+### 後補上傳的 Release 圖片（已放進 `vlattack-data-v1`）
 
-下列 9 個 zip 已在原電腦打包並驗證，**尚未上傳**（等 `gh auth login`），雜湊先列在 `實驗/資料/release_zips/SHA256SUMS.txt` 的註解區。
+下列 9 個 zip 已在原電腦打包並驗證，**2026-12-07 已上傳** Release，雜湊與大小已逐檔核對，並列在 `實驗/資料/release_zips/SHA256SUMS.txt`。
 
 | 檔案 | 內容 | 大小（bytes） |
 |---|---|---:|
