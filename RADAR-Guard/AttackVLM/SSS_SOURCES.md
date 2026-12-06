@@ -1,0 +1,24 @@
+# BLIP SSS 原始程式與資料缺口
+
+本頁只記錄 AttackVLM 的 BLIP 圖片描述實驗。2026-12-06 從原主機取回 `AttackVLM_SSS_sources_20261206.tar.gz`，包含 18 支 Python 原始檔；16 支是本 repo 原先缺少的檔案，另 2 支與既有的第二階段單獨處理圖片、描述腳本逐位元相同。檔案完整 SHA-256、位元組數及重複狀態見 [`scripts_original/sss_recovered_sources_sha256.json`](scripts_original/sss_recovered_sources_sha256.json)。新收錄檔案保持原貌，未修改其中的舊主機路徑。
+
+## 正式 12 組設定的原始流程
+
+以下相對路徑均從 `scripts_original/formal_tests/paper_coco1000_v1/tcvad/experiment2_sss_blip/scripts/` 開始。候選設定在 `results/blip/formal_tests/paper_coco1000_v1/tcvad/experiment2_sss_blip/formal/configs/sss_formal_ssa_grid.json`：共 12 組，包含只作為基準的 `identity` 和 11 組濾波設定。
+
+| 順序 | 原始腳本 | 讀取與產出 |
+| --- | --- | --- |
+| 1 | `generate_sss_formal_medium_images.py` | 讀正式 medium 校準 manifest 及 12 組設定，生成 384×384 候選圖，輸出 `sss_formal_medium350_images_manifest.json`。 |
+| 2 | `generate_sss_formal_medium_captions.py` | 讀候選圖 manifest，以 BLIP 產生每張 21 句描述，合併為 `sss_formal_medium350_grid_21captions.json`；原腳本檢查 4,200 筆、共 88,200 句。 |
+| 3 | `evaluate_sss_formal_iqp.py` | 讀候選圖，算 IQP 及其影像品質分量，輸出 `sss_formal_medium350_iqp_metrics.json` 與逐圖 CSV。 |
+| 4 | `evaluate_sss_formal_complete.py` | 讀 4,200 筆描述及 IQP，計算目標達成、語義保留 SP、ΔASR 與幾何平均 SSS；對每個留出折，只用另四折為非 `identity` 設定排名，輸出逐案 CSV、五折排名 CSV、留出折結果 CSV 和總結 JSON。 |
+
+第 4 步的選參分數為 `SSS = (ΔASR × IQP × SP)^(1/3)`。腳本把 `identity` 當攻擊成功率基準，正式選項排除 `identity`；每個留出折的選擇使用另外四折的紀錄。`CIDEr` 並非上述 12 組選參的其中一軸：找回的 `evaluate_sss_stage2_alone_complete.py` 和壓力情境的同名腳本會另算描述的 CIDEr 與嚴重下降情況。`generate_sss_smoke_*`、`evaluate_sss_smoke_*` 是先前的小規模檢查；壓力情境 `stage2_alone_candidate434/` 還有 434 候選對應的影像、描述與 IQP 腳本。
+
+## 尚未交付及驗收
+
+- 目前 repo 有 12 組設定 JSON，但未找到正式的 `formal/manifests/sss_formal_medium350_manifest.json`、`formal/calibration/captions/sss_formal_medium350_grid_21captions.json`、`formal/calibration/metrics/sss_formal_medium350_iqp_metrics.json`，也沒有 `formal/calibration/results/sss_formal_medium350_{complete_per_record,fold_rankings,oof_selected_records}.csv` 和 `sss_formal_medium350_complete.json`。因此還不能從本 repo 重算五折選擇或核對報告中的 SSS 數值。
+- 這些是**原樣保存的歷史腳本**，絕對路徑仍指向 `/workspace/projects/couser/AttackVLM_Official_Reproduction`，會使用 BLIP／CLIP、PyTorch 及影像品質依賴；在新環境直接執行並不成立。補可攜入口後還須用實際輸入與 GPU 驗收。
+- 找回的檔案涵蓋 BLIP SSS；不代表 Stable Diffusion 目標影像生成器、GIT／ViT-GPT2 圖片級服務或三情境統一啟動器已找回。
+
+補齊中間檔時應沿用原檔名、保留 SHA-256 與來源，不覆寫既有結果；再對照正式五折排名與留出折結果。

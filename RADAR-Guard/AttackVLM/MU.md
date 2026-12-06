@@ -60,6 +60,8 @@ BLIP 的資料前處理、21 句描述與 CLIP 特徵腳本在 `scripts_original
 
 GIT、ViT-GPT2 的攻擊與 21 句描述、特徵、五折評估腳本保存在 `scripts/formal_runs/{git,vitgpt2}/`，原始啟動腳本另在 `scripts_original/work_code/`，正式結果在 `results/{git,vitgpt2}/`。這些是原主機執行快照，仍有絕對路徑；在新機器批次重跑前須先依資料 ZIP、環境和 checkpoint 修正路徑。五折模型是評估產物，另訓的部署 SVM 位於 `models/{git,vitgpt2}/{natural,stress}/`。
 
+找回的 BLIP 12 組 SSS 原始執行順序、逐案輸入與結果檔名見 [SSS_SOURCES.md](SSS_SOURCES.md)。原始檔保存在 `scripts_original/` 並以 SHA-256 對照，不應直接在本交付目錄執行：其絕對路徑仍指向舊主機，且本 repo 尚未交付校準所需的中間結果。此時只能檢查實驗方法和來源，不能宣稱重算了正式五折選參。
+
 ## 6. GIT／ViT-GPT2 模型訓練與四維特徵計分（CPU）
 
 交付目錄已含四個部署模型。若需重新匯出，指定新的輸出根目錄，以免覆蓋交付檔：

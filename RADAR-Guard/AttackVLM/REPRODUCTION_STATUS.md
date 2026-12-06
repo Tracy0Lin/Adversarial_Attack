@@ -8,7 +8,7 @@
 | GIT／ViT-GPT2 圖片級執行 | `scripts/formal_runs/` 與 `scripts_original/` 保留了正式執行時的腳本 | 腳本引用當時 `/workspace/projects/couser/AttackVLM_Official_Reproduction`，且原始資料夾結構與本 repo 不同；需要另製可攜執行器並在 GPU 驗證。現有 `score_detector_features.py` 僅接受四維特徵 |
 | 四個正式資料集 ZIP | 四份資產已上傳至 Release `vlattack-data-v1`；`data/` 另有 Git LFS 版本與 SHA-256 清單。`scripts/fetch_datasets.py` 優先下載 Release，對完整 SHA-256 驗證後才保存檔案 | 上傳前本機四個副本完整雜湊驗證成功，Release 畫面可見相符的雜湊前綴；仍待別台機器重新下載並核對完整雜湊，以及乾淨環境的下載驗收 |
 | 目標影像重建 | `shared_inputs.zip` 含既有 1,000 組來源和配對目標圖 | 未找到產生該批 Stable Diffusion 目標圖的完整來源程式、prompt/seed 執行器；不能宣稱可從頭重建一模一樣的圖片 |
-| 十二組濾波選參 | `results/blip/formal_tests/paper_coco1000_v1/tcvad/experiment2_sss_blip/formal/configs/sss_formal_ssa_grid.json` 保留候選及公式；`scripts_original/work_code/run_small_caption_sss_bilateral_strong_formal1000.py` 有選定 bilateral_strong 的實驗計算程式 | 尚未找到完整十二組逐案選參的可攜啟動器及乾淨環境重跑紀錄；不能把固定 bilateral_strong 的腳本稱為十二組選參全流程 |
+| 十二組濾波選參 | 候選設定在 `results/blip/.../formal/configs/sss_formal_ssa_grid.json`；另從原主機找回 18 支 SSS 來源腳本，其中 16 支本次補入 `scripts_original/formal_tests/`。它們包含十二組影像生成、21 句描述、IQP、SP、SSS 的五折選參與第二階段單獨處理的 CIDEr 計算；來源雜湊與流程見 [SSS_SOURCES.md](SSS_SOURCES.md) | 目前 repo 缺正式校準 manifest、4,200 筆描述與 IQP 中間結果及五折排名；原始程式寫死主機絕對路徑，尚無可攜啟動器及乾淨環境重跑紀錄。原始碼找回不等於可重算或驗收選參結果 |
 | 三情境及消融 | `results/` 保留正式輸出與分流；GIT／ViT-GPT2 自然、壓力腳本及 BLIP 消融資料可供追溯 | 缺整體啟動／彙整程式；BLIP 之外的三策略消融不能由現有結果冒充。純攻擊是壓力測試攻擊側的重用 |
 | AttackVLM 環境 | `runtime/blip/environment/requirements.reference.txt` 是舊環境清點 | 尚需可在**全新 GPU 環境成功安裝**的鎖版環境檔與驗收記錄，不能把清點檔當成一鍵安裝配方 |
 

@@ -1,0 +1,116 @@
+{
+  "archive_files": 18,
+  "archive_name": "AttackVLM_SSS_sources_20261206.tar.gz",
+  "archive_sha256": "1e04e94946ccc3c2df34e35981764e4692c5c6d6df31779736442d7927bb8cfe",
+  "new_repository_files": 16,
+  "sources": [
+    {
+      "already_in_repository": false,
+      "path": "formal_tests/attackvlm_three_scenarios_v1/blip/experiment2_stress/tcvad/stage2_alone/scripts/evaluate_sss_stage2_alone_complete.py",
+      "sha256": "7a04d49da9811a04bed5ddcafe8409f5c3330fee71292d92583d94f62c8fdedf",
+      "size_bytes": 20582
+    },
+    {
+      "already_in_repository": false,
+      "path": "formal_tests/attackvlm_three_scenarios_v1/blip/experiment2_stress/tcvad/stage2_alone_candidate434/scripts/evaluate_sss_stage2_alone_candidate868_iqp.py",
+      "sha256": "6746e8567de27aa7b5f080adeadb916148f8108834d8737c0ec0749dff20e157",
+      "size_bytes": 12639
+    },
+    {
+      "already_in_repository": false,
+      "path": "formal_tests/attackvlm_three_scenarios_v1/blip/experiment2_stress/tcvad/stage2_alone_candidate434/scripts/generate_sss_stage2_alone_candidate868_captions.py",
+      "sha256": "d7888a663c8c84503ebec9ba1d645f597ecb000086df30de065d1018ee4e8891",
+      "size_bytes": 13223
+    },
+    {
+      "already_in_repository": false,
+      "path": "formal_tests/attackvlm_three_scenarios_v1/blip/experiment2_stress/tcvad/stage2_alone_candidate434/scripts/generate_sss_stage2_alone_candidate868_images.py",
+      "sha256": "e85245ae9e5867c2bf283ad4d553e3a44956ff01df2afaebbc43c81b7b0fbda2",
+      "size_bytes": 6738
+    },
+    {
+      "already_in_repository": false,
+      "path": "formal_tests/paper_coco1000_v1/tcvad/experiment2_sss_blip/scripts/evaluate_sss_formal_complete.py",
+      "sha256": "b2397542bd236ea76db424bfca154d2518f58906d1a30a74f5aa14733d8e365c",
+      "size_bytes": 20135
+    },
+    {
+      "already_in_repository": false,
+      "path": "formal_tests/paper_coco1000_v1/tcvad/experiment2_sss_blip/scripts/evaluate_sss_formal_iqp.py",
+      "sha256": "1400108c056a61123da47e86ce92820a8f7da983353e929e11552dbb60cfddc2",
+      "size_bytes": 12554
+    },
+    {
+      "already_in_repository": false,
+      "path": "formal_tests/paper_coco1000_v1/tcvad/experiment2_sss_blip/scripts/evaluate_sss_smoke_complete.py",
+      "sha256": "8da7a3b08a74869fdfac8adefef5c30c09bf150179b722b847e60e94afe3cb4c",
+      "size_bytes": 12601
+    },
+    {
+      "already_in_repository": false,
+      "path": "formal_tests/paper_coco1000_v1/tcvad/experiment2_sss_blip/scripts/evaluate_sss_smoke_iqp.py",
+      "sha256": "655641f684f97db5cb551e0ccb64ff8c74ee174791bce2ee6ff4e36a3014be47",
+      "size_bytes": 10053
+    },
+    {
+      "already_in_repository": false,
+      "path": "formal_tests/paper_coco1000_v1/tcvad/experiment2_sss_blip/scripts/evaluate_sss_smoke_security.py",
+      "sha256": "5886b6ae4c6523ea2f6781b93a8caae992fc89e905e3ca944040e8f78691164b",
+      "size_bytes": 7095
+    },
+    {
+      "already_in_repository": false,
+      "path": "formal_tests/paper_coco1000_v1/tcvad/experiment2_sss_blip/scripts/evaluate_sss_stage2_alone_complete.py",
+      "sha256": "c2ad2220f57b899e1b89396dbddb022cfae07751f48124919af930dd5b6c195c",
+      "size_bytes": 20557
+    },
+    {
+      "already_in_repository": false,
+      "path": "formal_tests/paper_coco1000_v1/tcvad/experiment2_sss_blip/scripts/evaluate_sss_stage2_alone_iqp.py",
+      "sha256": "7cf8c19dd57204b20325cc850c526ea59c037cbc31acdb871d0def38137f63a6",
+      "size_bytes": 12577
+    },
+    {
+      "already_in_repository": false,
+      "path": "formal_tests/paper_coco1000_v1/tcvad/experiment2_sss_blip/scripts/generate_sss_formal_medium_captions.py",
+      "sha256": "9fdb2ab2ab313fe8f1a1d161bda45746edf0c74a03e628a549b6c03110bebc7c",
+      "size_bytes": 11570
+    },
+    {
+      "already_in_repository": false,
+      "path": "formal_tests/paper_coco1000_v1/tcvad/experiment2_sss_blip/scripts/generate_sss_formal_medium_images.py",
+      "sha256": "73b2bc8265715dd73c5be946780fa3cad85e2ff89729222776a3ce2cf7910b26",
+      "size_bytes": 8613
+    },
+    {
+      "already_in_repository": false,
+      "path": "formal_tests/paper_coco1000_v1/tcvad/experiment2_sss_blip/scripts/generate_sss_smoke_blip_captions.py",
+      "sha256": "cbd73e725ce60023b8722fe7dbd66c3bf39a51d00f8f29c3a3021415c0b24b91",
+      "size_bytes": 6146
+    },
+    {
+      "already_in_repository": false,
+      "path": "formal_tests/paper_coco1000_v1/tcvad/experiment2_sss_blip/scripts/generate_sss_smoke_images.py",
+      "sha256": "8eb7c9a78f959c692b1d731440322a6324e8fe10ce3eca90f3f1e01d37300d02",
+      "size_bytes": 10357
+    },
+    {
+      "already_in_repository": false,
+      "path": "formal_tests/paper_coco1000_v1/tcvad/experiment2_sss_blip/scripts/generate_sss_smoke_mss_captions.py",
+      "sha256": "542eaba4017ab4d9a7198844978ff0b18fa1e8fdea902cfaf351d30a86b5d9d2",
+      "size_bytes": 8247
+    },
+    {
+      "already_in_repository": true,
+      "path": "formal_tests/paper_coco1000_v1/tcvad/experiment2_sss_blip/scripts/generate_sss_stage2_alone_all2000_captions.py",
+      "sha256": "864b81c2b47dcc70b669cfc71fe7a3338910ab132301e9b4d31eb9ca53732302",
+      "size_bytes": 13178
+    },
+    {
+      "already_in_repository": true,
+      "path": "formal_tests/paper_coco1000_v1/tcvad/experiment2_sss_blip/scripts/generate_sss_stage2_alone_all2000_images.py",
+      "sha256": "7fb8c4a43fa8a255f57ea9bc48260e1ea22555236e443b64547cd079b0e98eac",
+      "size_bytes": 6696
+    }
+  ]
+}
