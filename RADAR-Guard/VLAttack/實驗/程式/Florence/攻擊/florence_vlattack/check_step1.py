@@ -26,6 +26,7 @@ IMG_ROOT = Path(os.environ.get("VLATTACK_IMG_ROOT", "external_assets/vqa_images"
 SCREEN = HERE.parent / "VQA" / "florence_victim" / "screening_log.jsonl"
 ANS = HERE.parent / "VQA" / "florence_victim" / "florence_correct_ans_table.json"
 PRETRAIN = "microsoft/Florence-2-large"
+PRETRAIN_REVISION = os.getenv("FLORENCE_LARGE_REVISION") or None  # 未設定時用 Hub 最新版
 FT = "microsoft/Florence-2-large-ft"
 
 
@@ -62,9 +63,9 @@ def main():
 
     print("load", PRETRAIN, flush=True)
     t0 = time.perf_counter()
-    processor = AutoProcessor.from_pretrained(PRETRAIN, trust_remote_code=True)
+    processor = AutoProcessor.from_pretrained(PRETRAIN, trust_remote_code=True, revision=PRETRAIN_REVISION)
     model = AutoModelForCausalLM.from_pretrained(
-        PRETRAIN, trust_remote_code=True, torch_dtype=torch.float16,
+        PRETRAIN, trust_remote_code=True, torch_dtype=torch.float16, revision=PRETRAIN_REVISION,
     ).to("cuda").eval()
     vision = model.vision_tower
     print(f"pretrain_load_s {time.perf_counter() - t0:.1f}", flush=True)

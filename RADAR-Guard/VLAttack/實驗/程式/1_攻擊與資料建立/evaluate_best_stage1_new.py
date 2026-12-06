@@ -149,8 +149,9 @@ def load_caption_model(ckpt_path, device):
 
 def load_sentence_encoder(device):
     name = "sentence-transformers/all-MiniLM-L6-v2"
-    tokenizer = AutoTokenizer.from_pretrained(name)
-    model = AutoModel.from_pretrained(name).to(device)
+    revision = os.getenv("MINILM_REVISION", "1110a243fdf4706b3f48f1d95db1a4f5529b4d41")
+    tokenizer = AutoTokenizer.from_pretrained(name, revision=revision)
+    model = AutoModel.from_pretrained(name, revision=revision).to(device)
     model.eval()
     print(f"Loaded sentence encoder {name}")
     return tokenizer, model

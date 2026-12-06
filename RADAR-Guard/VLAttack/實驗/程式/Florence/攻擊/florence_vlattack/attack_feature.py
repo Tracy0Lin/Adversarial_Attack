@@ -26,6 +26,7 @@ POOL = HERE.parent / "VQA" / "florence_victim" / "eligible_pool.json"
 SCREEN = HERE.parent / "VQA" / "florence_victim" / "screening_log.jsonl"
 ANS = HERE.parent / "VQA" / "florence_victim" / "florence_correct_ans_table.json"
 PRETRAIN = "microsoft/Florence-2-large"
+PRETRAIN_REVISION = os.getenv("FLORENCE_LARGE_REVISION") or None  # 未設定時用 Hub 最新版
 CUDA_RESTART_EXIT = 75
 
 
@@ -119,9 +120,9 @@ def main():
     ans = json.loads(ANS.read_text(encoding="utf-8"))
 
     print(f"loading {PRETRAIN}", flush=True)
-    processor = AutoProcessor.from_pretrained(PRETRAIN, trust_remote_code=True)
+    processor = AutoProcessor.from_pretrained(PRETRAIN, trust_remote_code=True, revision=PRETRAIN_REVISION)
     model = AutoModelForCausalLM.from_pretrained(
-        PRETRAIN, trust_remote_code=True, torch_dtype=torch.float16,
+        PRETRAIN, trust_remote_code=True, torch_dtype=torch.float16, revision=PRETRAIN_REVISION,
     ).to("cuda").eval()
     vision = model.vision_tower
     ip = processor.image_processor

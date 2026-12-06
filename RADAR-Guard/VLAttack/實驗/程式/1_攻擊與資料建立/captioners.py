@@ -166,10 +166,11 @@ class Florence2Captioner(Captioner):
         from transformers import AutoModelForCausalLM, AutoProcessor
 
         repo = os.getenv("FLORENCE_MODEL_ID", "microsoft/Florence-2-large-ft")
-        self.processor = AutoProcessor.from_pretrained(repo, trust_remote_code=True)
+        revision = os.getenv("FLORENCE_LARGE_FT_REVISION") or None  # 未設定時用 Hub 最新版
+        self.processor = AutoProcessor.from_pretrained(repo, trust_remote_code=True, revision=revision)
         dtype = torch.float16 if str(device).startswith("cuda") else torch.float32
         self.model = AutoModelForCausalLM.from_pretrained(
-            repo, trust_remote_code=True, torch_dtype=dtype,
+            repo, trust_remote_code=True, torch_dtype=dtype, revision=revision,
         ).to(device).eval()
         print(f"Loaded {repo} dtype={dtype}", flush=True)
 
@@ -259,9 +260,10 @@ class SentenceEncoder:
         from transformers import AutoModel, AutoTokenizer
 
         name = "sentence-transformers/all-MiniLM-L6-v2"
+        revision = os.getenv("MINILM_REVISION", "1110a243fdf4706b3f48f1d95db1a4f5529b4d41")
         self.device = device
-        self.tokenizer = AutoTokenizer.from_pretrained(name)
-        self.model = AutoModel.from_pretrained(name).to(device).eval()
+        self.tokenizer = AutoTokenizer.from_pretrained(name, revision=revision)
+        self.model = AutoModel.from_pretrained(name, revision=revision).to(device).eval()
         self._cache = {}
 
     @torch.no_grad()

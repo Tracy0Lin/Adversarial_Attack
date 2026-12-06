@@ -4,6 +4,7 @@ BLIP and Florence white-box PGD, experiments 1–3. Embeddings are
 all-MiniLM-L6-v2. The median is computed only on pairs whose normalized
 strings differ, so identical answers do not pad C4 up to 1.0.
 """
+import os
 import sys
 from pathlib import Path
 
@@ -18,6 +19,7 @@ from build_report import VQA, load_rows  # noqa: E402
 
 OUT = Path(__file__).resolve().parent
 MODEL_ID = "sentence-transformers/all-MiniLM-L6-v2"
+MODEL_REVISION = os.getenv("MINILM_REVISION", "1110a243fdf4706b3f48f1d95db1a4f5529b4d41")
 KEEP = ["C1", "C2", "C4", "C5"]
 TYPES = ["Yes/No", "Number", "Other", "All"]
 NUMBER_WORDS = {
@@ -57,8 +59,8 @@ def mean_pool(last_hidden, mask):
 
 def embed_texts(texts: list[str]) -> dict[str, np.ndarray]:
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    tokenizer = AutoTokenizer.from_pretrained(MODEL_ID)
-    model = AutoModel.from_pretrained(MODEL_ID).to(device)
+    tokenizer = AutoTokenizer.from_pretrained(MODEL_ID, revision=MODEL_REVISION)
+    model = AutoModel.from_pretrained(MODEL_ID, revision=MODEL_REVISION).to(device)
     model.eval()
     vectors = {}
     batch = 64

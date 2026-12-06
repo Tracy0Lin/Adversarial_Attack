@@ -9,6 +9,7 @@ import torch.nn.functional as F
 from PIL import Image
 
 FLORENCE_REPO = os.getenv("FLORENCE_MODEL_ID", "microsoft/Florence-2-large-ft")
+FLORENCE_REVISION = os.getenv("FLORENCE_LARGE_FT_REVISION") or None  # 未設定時用 Hub 最新版
 CAPTION_TASK = "<CAPTION>"
 SIDE_PKGS = Path(os.environ.get("LOCALAPPDATA", "")) / "vlattack_florence_pkgs"
 
@@ -32,10 +33,10 @@ class FlorenceEngine:
         from transformers import AutoModelForCausalLM, AutoProcessor
 
         self.device = device
-        self.processor = AutoProcessor.from_pretrained(FLORENCE_REPO, trust_remote_code=True)
+        self.processor = AutoProcessor.from_pretrained(FLORENCE_REPO, trust_remote_code=True, revision=FLORENCE_REVISION)
         dtype = torch.float16 if str(device).startswith("cuda") else torch.float32
         self.model = AutoModelForCausalLM.from_pretrained(
-            FLORENCE_REPO, trust_remote_code=True, torch_dtype=dtype,
+            FLORENCE_REPO, trust_remote_code=True, torch_dtype=dtype, revision=FLORENCE_REVISION,
         ).to(device).eval()
         self.dtype = dtype
         if hasattr(self.model, "gradient_checkpointing_enable"):
