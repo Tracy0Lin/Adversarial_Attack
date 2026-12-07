@@ -113,19 +113,20 @@ repo 放在很深的資料夾時（完整路徑超過 260 字元），Windows �
 
 ## 報告數字對照
 
-【待補】完整的「報告表號 → 資料檔 → 計算腳本」對照表（A7）。目前可用的出處：
+報告表號與表題的逐一對應【待報告負責人補】。報告內容對應的資料檔與計算腳本：
 
 | 報告內容 | 出處 |
 | --- | --- |
-| VLAttack 的攻擊成效、Stage 1 與 Stage 2 數字 | [VLAttack README](RADAR-Guard/VLAttack/README.md) 的「核心實驗驗證摘要」，以及 [reproduction_audit.json](RADAR-Guard/VLAttack/重算工具/reproduction_audit/reproduction_audit.json) |
+| VLAttack 的攻擊成效、Stage 1 與 Stage 2、端到端 ASR | [VLAttack/REPORT_SOURCES.md](RADAR-Guard/VLAttack/REPORT_SOURCES.md) |
 | AttackVLM 三個模型的數字與情境名稱 | [REPORT_SOURCES.md](RADAR-Guard/AttackVLM/REPORT_SOURCES.md) |
 
 ## 已知問題
 
 ### 報告數字
 
-- VLAttack 實驗一、實驗三的防禦後 ASR，計分表為 24.0%、35.9%，與報告的 24.1%、36.0% 差 0.1 個百分點。
-- VLAttack 實驗二的 40.9% 來自依題號分組的三折流程；與實驗一、三相同的主流程（依照片分組五折）為 39.5%。【待補】最後採用的數字（A7）。
+- **以報告的數字為準，repo 重算與報告不同處未更正。** VLAttack 實驗一、實驗三的防禦後 ASR，報告為 24.1%、36.0%，計分表重算為 24.0%、35.9%，差 0.1 個百分點。
+- VLAttack 實驗二的報告數字 40.9% 來自依題號分組的三折流程（`舊流程/exp2_success1000`）；實驗一、三來自依照片分組五折的主流程，同一主流程算出的實驗二為 39.5%。三個實驗的流程不同。
+- 驗算腳本因此會回報 4 項不一致（含 2 項計分表旗標，見 [reproduction_audit/README.md](RADAR-Guard/VLAttack/重算工具/reproduction_audit/README.md)）。
 - AttackVLM 的程式情境 `natural` 對應報告的自然情境，`stress` 對應平衡式測試。純攻擊沿用壓力測試攻擊側的 1,000 張結果，不是獨立抽樣。
 
 ### 缺少的程式與資料（受影響的結果無法從頭重跑）
@@ -140,7 +141,7 @@ repo 放在很深的資料夾時（完整路徑超過 260 字元），Windows �
 VLAttack 有 8 支腳本在原電腦找不到原檔，另有 1 支為事後還原版。清單與說明見 [VLAttack README](RADAR-Guard/VLAttack/README.md) 的「無法復原或需要注意的項目」。
 
 - 找不到原檔：`requirements_experiment.txt`、`2_訓練/train_stage1_svm.py`、`3_評估/compute_rpf1.py`、`3_評估/run_rotation_cos_vs_ang.py`、`4_報告產生/實驗二_cos_vs_角距_圖表/build_exp2_excel_and_figures.py`、`radar_guard_cli.py`、`vlattack_gpu_worker.py`、`templates/vlattack.html`。
-- 還原版：`3_評估/regen_c1c7_by_difficulty.py`，已確認可重現全部 72 列。
+- 還原版：`4_報告產生/regen_c1c7_by_difficulty.py`，已確認可重現全部 72 列。
 
 ### 路徑與環境
 
