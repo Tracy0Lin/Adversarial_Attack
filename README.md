@@ -11,7 +11,7 @@ RADAR-Guard 是畢業專題的成果 repo。專題以兩條攻擊線檢驗視覺
 | --- | --- | --- | --- | --- |
 | VLAttack | 視覺模態黑盒遷移攻擊（BSA PGD） | BLIP-VQA；Florence-2 為跨模型驗證 | 林明玉 | [RADAR-Guard/VLAttack/README.md](RADAR-Guard/VLAttack/README.md) |
 | AttackVLM | 白盒語意扭曲 | BLIP；GIT-large-COCO、ViT-GPT2 為跨模型驗證 | 廖敏涵 | [RADAR-Guard/AttackVLM/README.md](RADAR-Guard/AttackVLM/README.md) |
-| 整合網站 | 兩條攻擊線的上傳、風險分流與處置介面 | — | 羅翊瑄 | 【待補】整合版尚未進 repo，見「已知問題」 |
+| 整合網站 | 兩條攻擊線的上傳、風險分流與處置介面 | — | 羅翊瑄 | `RADAR-Guard/Web/`（見「已知問題」） |
 
 ## 目錄地圖
 
@@ -21,13 +21,11 @@ RADAR-Guard 是畢業專題的成果 repo。專題以兩條攻擊線檢驗視覺
 ├── RADAR-Guard/
 │   ├── VLAttack/                     # 正式交付：VLAttack 系統、實驗程式、資料、模型、驗證工具
 │   └── AttackVLM/                    # 正式交付：AttackVLM 三個模型的程式、資料、模型、結果
-├── Web/                              # 9 月的網站雛形，不是最終整合版（待 A2 取代）
-├── Web拷貝/                          # 舊版備份，待清理（A3）
-├── 羅必達test/                       # 舊版測試，待清理（A3）
+│   └── Web/                          # 整合網站（Flask）：VLAttack 與 AttackVLM 兩條線的上傳、分流與處置
 └── RADAR-Guard_GitHub補強修正清單.md   # 補強工作清單
 ```
 
-正式交付只有 `RADAR-Guard/` 底下兩個資料夾。`Web/`、`Web拷貝/`、`羅必達test/` 是已淘汰的舊檔，請不要依它們重建系統。
+`RADAR-Guard/` 底下三個資料夾為正式交付。整合網站 `Web/` 由羅翊瑄從實驗主機匯入，是否與報告第五章一致尚待驗收（B6）。
 
 ## 可重建程度
 
@@ -36,7 +34,7 @@ RADAR-Guard 是畢業專題的成果 repo。專題以兩條攻擊線檢驗視覺
 | 以 CPU 驗算報告數字 | 可以 | 兩條攻擊線各有驗算腳本，不需要 GPU、權重或圖片。見「快速開始 A」 |
 | VLAttack 單獨網頁 | 部分 | 程式、SVM 與 7 個展示案例齊全，需自行下載 BLIP 權重；尚無乾淨環境的安裝紀錄 |
 | AttackVLM 單張攻擊與防禦 | 部分 | 只有 BLIP 的命令列工具，需要 GPU 與 LAVIS 環境；GIT、ViT-GPT2 只有四維特徵層級的計分 |
-| 報告第五章的整合平台 | 不可以 | 整合版網站不在 repo 內 |
+| 報告第五章的整合平台 | 部分 | 網站程式已在 `RADAR-Guard/Web/`，但啟動腳本仍指向實驗主機路徑，也沒有 `.env.example`，尚未在別台機器驗收 |
 | 從頭重跑全部實驗 | 不可以 | 缺少的程式與資料見「已知問題」 |
 
 ## 環境
@@ -134,7 +132,7 @@ repo 放在很深的資料夾時（完整路徑超過 260 字元），Windows �
 - **VLAttack 五折模型與每折測試 ID**：當時沒有存檔。分折方式為 `GroupKFold(n_splits=5)`、依 `photo_id` 分組、不洗牌，搭配 RBF SVC（C=1、`class_weight=balanced`），結果是確定性的，目前尚未重新訓練。repo 內只有 3 個 `.joblib`。
 - **Stable Diffusion 目標影像生成程式**：未找到產生 AttackVLM 目標圖的程式、prompt 與 seed，無法重建一模一樣的目標圖。
 - **AttackVLM 十二組濾波選參、三種情境與消融的啟動與彙整腳本**：只保留正式輸出與部分腳本。
-- **整合版網站**：在原實驗主機上，不在 repo 內。根目錄 `Web/` 是 9 月的雛形。
+- **整合版網站的可攜性**：`RADAR-Guard/Web/` 已進 repo，但 `start_app.sh`、`app.py` 與 `vlattack_engine.py` 仍寫死實驗主機的 `/workspace/...` 與個人電腦路徑，且沒有 `.env.example`。這部分是羅翊瑄的項目（A2、B1），VLAttack 分支內的同名檔案已改為環境變數，網站內的複本尚未同步。
 
 ### 非原檔的腳本
 
