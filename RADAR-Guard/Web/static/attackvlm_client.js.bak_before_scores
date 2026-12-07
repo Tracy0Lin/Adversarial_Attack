@@ -1,0 +1,258 @@
+// Only display values returned by the actual AttackVLM and BLIP defense jobs.
+let attackJobId = null;
+let attackData = null;
+let defenseData = null;
+let caseId = null;
+let attackRunning = false;
+let caseRequestVersion = 0;
+
+function setStatus(message, finished = false) {
+  document.getElementById('opt-status').textContent = message;
+  document.getElementById('opt-percent').textContent = finished ? '完成' : '處理中';
+  document.getElementById('opt-progress-bar').style.width = finished ? '100%' : '0%';
+}
+
+function selectedCaseId() {
+  const value = Number(document.getElementById('case-id-input').value);
+  if (!Number.isInteger(value) || value < 1 || value > 1000) {
+    throw new Error('案例 ID 請輸入 1 到 1000');
+  }
+  return String(value).padStart(4, '0');
+}
+
+async function loadFormalCase() {
+  if (attackRunning) return false;
+  const version = ++caseRequestVersion;
+  caseId = null;
+  attackJobId = attackData = defenseData = null;
+  document.getElementById('start-attack-btn').disabled = true;
+  document.getElementById('btn-main-tcvad').disabled = true;
+  document.getElementById('tcvad-wrapper').style.display = 'none';
+  document.getElementById('defense-section').style.display = 'none';
+  document.getElementById('target-prompt').value = '';
+  document.getElementById('case-status').textContent = '讀取配對圖片與描述中…';
+  for (const name of ['target-preview', 'original-img', 'matrix-clean-img', 'real-adv-img']) {
+    document.getElementById(name).style.display = 'none';
+  }
+  try {
+    const id = selectedCaseId();
+    const url = document.body.dataset.caseUrlTemplate.replace('CASE_ID', id);
+    const response = await postJob(url, { cache: 'no-store' });
+    if (version !== caseRequestVersion) return false;
+    caseId = response.sample_id;
+    document.getElementById('target-prompt').value = response.target_caption;
+    const target = document.getElementById('target-preview');
+    target.src = response.target_image_url;
+    target.style.display = 'block';
+    for (const name of ['original-img', 'matrix-clean-img']) {
+      const img = document.getElementById(name);
+      img.src = response.source_image_url;
+      img.style.display = 'block';
+    }
+    document.getElementById('case-status').textContent = `已載入案例 ${caseId} 的正式配對圖與描述`;
+    document.getElementById('start-attack-btn').disabled = false;
+    return true;
+  } catch (error) {
+    if (version === caseRequestVersion) {
+      document.getElementById('case-status').textContent = `案例載入失敗：${error.message}`;
+    }
+    return false;
+  }
+}
+
+async function postJob(url, options) {
+  const response = await fetch(url, options);
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || data.message || `HTTP ${response.status}`);
+  return data;
+}
+
+async function waitJob(url, onState) {
+  const deadline = Date.now() + 3600 * 1000;
+  while (Date.now() < deadline) {
+    const response = await fetch(url, { cache: 'no-store' });
+    if (!response.ok) throw new Error(`查詢工作狀態失敗：HTTP ${response.status}`);
+    const job = await response.json();
+    if (job.state === 'done') return job.result;
+    if (job.state === 'failed') throw new Error(job.error || '後端執行失敗');
+    onState(job.state === 'queued' ? '等待 GPU 工作排程…' : '正式模型運算中…');
+    await new Promise(resolve => setTimeout(resolve, 2500));
+  }
+  throw new Error('等待逾時，請檢查遠端工作狀態與 runner.log');
+}
+
+async function startFormalAttack() {
+  if (attackRunning) return;
+  let currentId;
+  try { currentId = selectedCaseId(); } catch (error) { alert(error.message); return; }
+  if (caseId !== currentId && !(await loadFormalCase())) return;
+  const button = document.getElementById('start-attack-btn');
+  attackRunning = true;
+  button.disabled = true;
+  document.getElementById('case-id-input').disabled = true;
+  document.getElementById('btn-main-tcvad').disabled = true;
+  document.getElementById('tcvad-wrapper').style.display = 'none';
+  document.getElementById('defense-section').style.display = 'none';
+  attackData = defenseData = attackJobId = null;
+  document.getElementById('inf-blip').textContent = '［攻擊運算中］';
+  document.getElementById('clean-blip').textContent = '［等待來源圖推論］';
+  document.getElementById('real-adv-img').style.display = 'none';
+  document.getElementById('attack-placeholder').style.display = 'block';
+  setStatus(`排程正式配對案例 ${caseId}…`);
+
+  try {
+    const job = await postJob(document.body.dataset.attackUrl, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sample_id: caseId })
+    });
+    attackJobId = job.job_id;
+    attackData = await waitJob(job.status_url, message => setStatus(message));
+    const image = document.getElementById('real-adv-img');
+    image.src = attackData.mftt_image_url;
+    image.style.display = 'block';
+    document.getElementById('attack-placeholder').style.display = 'none';
+    document.getElementById('inf-blip').textContent = attackData.attack_caption || '［攻擊描述未回傳］';
+    document.getElementById('attack-details').textContent =
+      'MF-ii 與 MF-tt 已執行；右側是 MF-tt 圖片。此處的攻擊描述來自原腳本選出的 caption（nucleus sampling）。單張不計算 ASR。';
+    setStatus('攻擊圖片已生成，請啟動風險偵測', true);
+    document.getElementById('btn-main-tcvad').disabled = false;
+  } catch (error) {
+    setStatus(`執行失敗：${error.message}`);
+    alert(`AttackVLM 執行失敗：${error.message}`);
+  } finally {
+    attackRunning = false;
+    document.getElementById('case-id-input').disabled = false;
+    button.disabled = false;
+  }
+}
+
+async function restoreCompletedAttack(jobId) {
+  try {
+    const job = await postJob(`/api/attackvlm/jobs/${encodeURIComponent(jobId)}`, { cache: 'no-store' });
+    if (job.kind !== 'attack' || job.state !== 'done' || !job.result?.sample_id) {
+      throw new Error('指定的攻擊工作尚未完成');
+    }
+    document.getElementById('case-id-input').value = Number(job.result.sample_id);
+    if (!(await loadFormalCase())) throw new Error('無法載入原案例的來源圖');
+    attackJobId = jobId;
+    attackData = job.result;
+    const image = document.getElementById('real-adv-img');
+    image.src = attackData.mftt_image_url;
+    image.style.display = 'block';
+    document.getElementById('attack-placeholder').style.display = 'none';
+    document.getElementById('inf-blip').textContent = attackData.attack_caption || '［描述未回傳］';
+    document.getElementById('clean-blip').textContent = '［尚未載入防禦描述］';
+    document.getElementById('attack-details').textContent =
+      `已從工作 ${jobId} 讀取 MF-tt 圖片；未重跑 GPU 攻擊。`;
+    document.getElementById('btn-main-tcvad').disabled = false;
+    setStatus('既有攻擊結果已載入', true);
+  } catch (error) {
+    document.getElementById('case-status').textContent = `讀取既有工作失敗：${error.message}`;
+    if (!caseId) loadFormalCase();
+  }
+}
+
+async function triggerTCVADPipeline() {
+  if (!attackJobId || !attackData) return;
+  const button = document.getElementById('btn-main-tcvad');
+  button.disabled = true;
+  button.textContent = '固定轉換與 BLIP 推論中…';
+  try {
+    const job = await postJob(document.body.dataset.defendUrl, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ attack_job_id: attackJobId })
+    });
+    defenseData = await waitJob(job.status_url, message => { button.textContent = message; });
+    const clean = defenseData.clean;
+    const attacked = defenseData.attacked;
+    const level = attacked.risk_level;
+    if (!['low', 'medium', 'high'].includes(level)) throw new Error('後端風險層級無效');
+    document.getElementById('clean-blip').textContent = clean.base_caption;
+    document.getElementById('inf-blip').textContent = attacked.base_caption;
+    document.getElementById('tcvad-wrapper').style.display = 'block';
+    const names = { low: 'low', medium: 'med', high: 'high' };
+    const texts = { low: '低風險・放行', medium: '中風險・修復', high: '高風險・阻擋' };
+    const classes = { low: 'risk-low', medium: 'risk-med', high: 'risk-high' };
+    for (const slot of ['low', 'med', 'high']) {
+      document.getElementById(`slot-${slot}`).className = 'slot-card';
+      document.getElementById(`box-${slot}`).textContent = '無樣本';
+      document.getElementById(`risk-val-${slot}`).textContent = 'Risk: ---';
+      const badge = document.getElementById(`badge-${slot}`);
+      badge.className = 'risk-badge bg-light text-secondary';
+      badge.textContent = '待檢測';
+    }
+    const slot = names[level];
+    document.getElementById(`slot-${slot}`).className = 'slot-card slot-active';
+    const box = document.getElementById(`box-${slot}`);
+    const img = document.createElement('img');
+    img.src = attackData.mftt_image_url;
+    img.alt = '經 MF-tt 攻擊的圖片';
+    box.replaceChildren(img);
+    document.getElementById(`risk-val-${slot}`).textContent = `Risk: ${Number(attacked.risk_score).toFixed(4)}`;
+    const badge = document.getElementById(`badge-${slot}`);
+    badge.className = `risk-badge ${classes[level]}`;
+    badge.textContent = texts[level];
+    const f = attacked.features;
+    document.getElementById('detector-details').textContent =
+      `21 句描述 → CLIP ViT-B/32 → 四維特徵 → SVM。` +
+      ` d_center=${f.d_center.toFixed(4)}、d_iqr=${f.d_iqr.toFixed(4)}、` +
+      `d_tail=${f.d_tail.toFixed(4)}、d_q95=${f.d_q95.toFixed(4)}。` +
+      `用途：部署模型（${attacked.detector_purpose}，與正式五折 OOF 評估分開）；風險分數不是攻擊機率。`;
+    document.getElementById('enable-defense-container').style.display = 'flex';
+    button.textContent = '風險偵測完成';
+    document.getElementById('tcvad-section').scrollIntoView({ behavior: 'smooth' });
+  } catch (error) {
+    button.disabled = false;
+    button.textContent = '重新啟動 TC-VAD 風險偵測';
+    alert(`防禦執行失敗：${error.message}`);
+  }
+}
+
+function openDefenseSection() {
+  if (!defenseData || !attackData) return;
+  const clean = defenseData.clean;
+  const attacked = defenseData.attacked;
+  const section = document.getElementById('defense-section');
+  const box = document.getElementById('box-defense');
+  const message = document.getElementById('defense-status-msg');
+  const badge = document.getElementById('defense-action-badge');
+  const level = attacked.risk_level;
+  box.replaceChildren();
+  document.getElementById('txt-clean').value = clean.base_caption || '';
+  document.getElementById('txt-attack').value = attacked.base_caption || '';
+  document.getElementById('txt-final-caption').value = attacked.final_caption || '［已阻擋，不輸出描述］';
+  if (level === 'medium') {
+    const img = document.createElement('img');
+    img.src = attacked.repaired_image_url;
+    img.alt = 'bilateral_strong 修復圖';
+    box.appendChild(img);
+    message.textContent = '中風險：對輸入圖做雙邊濾波後重新產生描述';
+    badge.textContent = 'Medium・修復';
+    badge.className = 'badge bg-warning text-dark';
+  } else if (level === 'low') {
+    const img = document.createElement('img');
+    img.src = attackData.mftt_image_url;
+    img.alt = '低風險直接放行的輸入圖';
+    box.appendChild(img);
+    message.textContent = '低風險：原描述直接放行，未執行濾波';
+    badge.textContent = 'Low・放行';
+    badge.className = 'badge bg-success';
+  } else {
+    box.textContent = '高風險：輸入遭阻擋';
+    message.textContent = '高風險：未執行修復，也不輸出描述';
+    badge.textContent = 'High・阻擋';
+    badge.className = 'badge bg-danger';
+  }
+  section.style.display = 'block';
+  section.scrollIntoView({ behavior: 'smooth' });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('case-id-input').addEventListener('input', () => {
+    caseId = null;
+    document.getElementById('start-attack-btn').disabled = true;
+  });
+  const completedJob = new URLSearchParams(window.location.search).get('attack_job');
+  if (completedJob) restoreCompletedAttack(completedJob);
+  else loadFormalCase();
+});
