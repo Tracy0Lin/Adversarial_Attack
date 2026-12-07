@@ -56,6 +56,8 @@ $PY runtime/blip/tools/defend_cli.py \
 
 使用壓力情境部署模型時改傳 `models/blip/stress/deployment.joblib`。回傳 JSON 含四維特徵、風險、分流、原描述與最終描述。正式案例的五折重播須使用同情境、同一張圖的 `--scenario natural|stress --image-id ID`；工具按 `runtime/blip/artifacts/` 內對應測試 ID 選折。不能把五折重播模型拿去處理任意新圖。
 
+原主機對自然情境正式攻擊圖 0028 使用留出折 4 的 GPU 單張防禦重跑：分流仍為 repair，生成的修復圖片 SHA-256、修復後描述與正式保存紀錄相同；風險分數略有差異。驗收腳本、原始輸入核對與未重算的指標見 [BLIP_GPU_AUDIT.md](BLIP_GPU_AUDIT.md)。
+
 ## 5. 批次實驗腳本與結果
 
 BLIP 的資料前處理、21 句描述與 CLIP 特徵腳本在 `scripts_original/formal_tests/paper_coco1000_v1/tcvad/experiment1_blip/scripts/`；五折訓練／評估在同目錄的 `evaluate_blip_rbf_svm_group5fold.py`，以及 `runtime/blip/tools/export_detector_models.py`。MF-ii／MF-tt 的正式來源另在 `scripts_original/work_code/`。
@@ -84,6 +86,8 @@ $PY scripts/extract_cross_model_features.py --model git \
 移除 `--inspect-only` 後會載入 CLIP；如果離線環境已有本機 ViT-B/32 權重，可加 `--clip-checkpoint /path/to/ViT-B-32.pt`。正式輸出在 `--output-root/features/` 的 JSON、CSV 和摘要。ViT-GPT2 請改 `--model vitgpt2` 及相應輸入路徑。原主機 GPU 曾對各模型單組新描述重算特徵；GIT 單組對歷史保存值最大差約 `1.20e-05`。此外，使用四份正式**已保存描述**分別重編碼 1,000 組 Clean／MF-tt 配對後，GIT／ViT-GPT2 自然與壓力情境各 2,000 筆的特徵、同一部署 SVM 風險分數及分流，均與正式保存值逐值相同。完整表格與適用範圍見 [GPU_SMOKE_AUDIT.md](GPU_SMOKE_AUDIT.md)；這並未驗收全部圖片的描述重新推論或第二階段修復。
 
 找回的 BLIP 12 組 SSS 原始執行順序、逐案輸入與結果檔名見 [SSS_SOURCES.md](SSS_SOURCES.md)。原始檔保存在 `scripts_original/` 並以 SHA-256 對照，正式校準中間結果另在 `results/blip/.../formal/calibration/`。在本目錄可執行 `python3 scripts/verify_sss_calibration.py`，不用 GPU 便能從保存的 4,200 筆逐案分數重算五折排名與 350 筆留出折結果；此指令不會重新生成影像、描述或 IQP。若 Windows 套用 patch 時更改了校準檔換行，在提交前執行 `python3 scripts/verify_sss_calibration.py --restore-original-newlines` 可在核對內容後還原封存的原始位元組。歷史 GPU 腳本仍有舊主機絕對路徑，在新機器不能直接當作圖像級重跑入口。
+
+補充的 BLIP 單張中風險圖片級重跑命令與結果見 [BLIP_GPU_AUDIT.md](BLIP_GPU_AUDIT.md)；它只核對自然情境 0028 的一張攻擊圖，尚未重算全組修復成效。
 
 ## 6. GIT／ViT-GPT2 模型訓練與四維特徵計分（CPU）
 

@@ -21,8 +21,10 @@
 
 從本目錄執行 `python3 scripts/verify_sss_calibration.py`：只用 Python 標準函式庫，先核對 14 份來源雜湊、設定與中間檔鍵值，再依合併逐案 CSV **重新計算**每一折的 12 組 SSS、排名與非 `identity` 選擇，對照保存的五折 CSV／JSON，最後重算 350 筆留出折 ASR、IQP、SP，並核對 12 組摘要。Windows 的 `git apply` 若改變來源檔 LF／CRLF，程式會核對換行正規化後的 SHA-256 並列出檔案數；提交前可執行 `python3 scripts/verify_sss_calibration.py --restore-original-newlines`，只有內容一致時才會還原原封存位元組。核對所得：五折全部選 `bilateral_strong`；五個訓練折評估的平均 SSS 為 `0.8762017813`，平均 ΔASR 約 `88.67%`，平均 ASR `55.90% → 6.34%`；**350 筆留出折**中攻擊側 `220` 筆的成功數為 `123 → 14`，ASR 為 `55.91% → 6.36%`，留出折 IQP=`0.8087134623`、SP=`0.9381156980`。兩組 ASR 的分母及聚合口徑不同，不應互換。
 
+另外，原 GPU 主機對自然情境 0028 的單張正式 MF-tt 圖片重跑 Medium 修復，確認生成圖片 SHA-256 和修復後描述都與正式保存紀錄相同。這是獨立的圖片級單張核對，證據和未重算項目見 [BLIP_GPU_AUDIT.md](BLIP_GPU_AUDIT.md)。
+
 ## 仍需補強
 
-- 此 CPU 程式只驗算**保存的中間結果**；未從圖片重新執行 BLIP、CLIP、LPIPS、BRISQUE、SSIM 或 CIDEr。4,200 張經濾波的中間圖片未交付，可參考原始影像生成腳本重建，但路徑與相依套件仍須移機調整並以 GPU／實際圖像驗收。
+- 此 CPU 程式只驗算**保存的中間結果**；未從圖片重新執行 BLIP、CLIP、LPIPS、BRISQUE、SSIM 或 CIDEr。除另行驗收的單張 0028 外，4,200 張經濾波的中間圖片未交付，可參考原始影像生成腳本重建，但路徑與相依套件仍須移機調整並以 GPU／實際圖像驗收。
 - `scripts_original/` 是**原樣保存的歷史腳本**，絕對路徑仍指向 `/workspace/projects/couser/AttackVLM_Official_Reproduction`；本次增加的是可攜的**結果驗算**入口，不是完整圖像級重跑入口。
 - 找回的檔案涵蓋 BLIP SSS；Stable Diffusion 目標影像生成器、GIT／ViT-GPT2 圖片級服務與三情境統一啟動器仍待補齊。
