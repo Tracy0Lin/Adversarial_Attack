@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VLAttack - 即時攻防流程</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root {
+  --bg-page: #f8fafc; --bg-card: #ffffff; --border-color: #e2e8f0;
+  --text-primary: #0f172a; --text-secondary: #64748b;
+  --color-primary: #2563eb; --color-danger: #dc2626; --color-success: #16a34a;
+}
+body {
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-image:
+    radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.1) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.08) 0px, transparent 50%);
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+.navbar-nav { flex-direction: row; flex-wrap: wrap; align-items: center; }
+.navbar-custom { position: sticky; top: 0; z-index: 1050; background: #ffffff !important; border-bottom: 1px solid #e2e8f0; }
+.navbar-brand-custom { color: #0f172a !important; -webkit-text-fill-color: #0f172a; background: none; }
+.navbar-custom .nav-link-custom,
+.navbar-custom .nav-link-custom.active,
+.navbar-custom button.nav-dropdown-toggle { color: #334155 !important; background: transparent; border: 0; }
+.navbar-custom .nav-link-custom:hover,
+.navbar-custom button.nav-dropdown-toggle:hover { color: #2563eb !important; background: #f1f5f9; }
+.nav-dropdown { position: relative; }
+.nav-dropdown-menu {
+  display: none; position: absolute; top: calc(100% + 6px); left: 0; min-width: 168px;
+  margin: 0; padding: 6px; list-style: none; background: #ffffff; border: 1px solid #e2e8f0;
+  border-radius: 8px; box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12); z-index: 1060;
+}
+.nav-dropdown-menu li { list-style: none; }
+.nav-dropdown:hover > .nav-dropdown-menu,
+.nav-dropdown:focus-within > .nav-dropdown-menu { display: block; }
+.nav-dropdown-menu a { display: block; padding: 8px 12px; border-radius: 6px; color: #334155 !important; text-decoration: none; font-weight: 500; white-space: nowrap; }
+.nav-dropdown-menu a:hover, .nav-dropdown-menu a.active { color: #2563eb !important; background: #f1f5f9; }
+.content-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 8px; padding: 24px; margin-bottom: 24px; box-shadow: 0 1px 3px 0 rgba(0,0,0,.05); }
+.section-title { font-weight: 700; color: var(--text-primary); -webkit-text-fill-color: var(--text-primary); background: none; }
+.btn-custom { background-color: var(--color-primary); color: #fff; font-weight: 600; border: none; border-radius: 6px; }
+.btn-custom:hover { background-color: #1d4ed8; color: #fff; }
+.btn-custom:disabled { background-color: #94a3b8; }
+.photo-item { border: 2px solid var(--color-primary); border-radius: 6px; padding: 3px; background: #fff; cursor: pointer; }
+.upload-box { border: 1px dashed #94a3b8; border-radius: 6px; background: #f8fafc; cursor: pointer; }
+.image-box-wrapper { background: #f8fafc; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.image-box-wrapper img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 4px; }
+.custom-progress { background-color: #f1f5f9; border-radius: 4px; height: 10px; overflow: hidden; border: 1px solid var(--border-color); }
+.custom-progress-bar { background-color: var(--color-primary); height: 100%; width: 0%; }
+.slot-card { border: 2px dashed #cbd5e1; border-radius: 8px; padding: 16px; background: #f8fafc; text-align: center; height: 100%; min-height: 260px; display: flex; flex-direction: column; justify-content: space-between; }
+.slot-active { border: 2px solid var(--color-danger) !important; background: #fff !important; }
+.slot-img-box { background: #f1f5f9; border-radius: 6px; height: 160px; display: flex; align-items: center; justify-content: center; overflow: hidden; margin: 10px 0; }
+.slot-img-box img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.slot-empty-text { color: #94a3b8; font-size: 0.85rem; }
+.risk-badge { font-size: 0.8rem; font-weight: 600; padding: 4px 12px; border-radius: 20px; }
+.risk-low { background: #dcfce7; color: #166534; }
+.risk-med { background: #fef9c3; color: #854d0e; }
+.risk-high { background: #fee2e2; color: #991b1b; }
+.section-header { border-bottom: 2px solid #0f172a; padding-bottom: 8px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
+.matrix-table { border-collapse: separate; border-spacing: 0; width: 100%; table-layout: fixed; }
+.matrix-table th, .matrix-table td { vertical-align: middle; border-bottom: 1px solid var(--border-color); }
+.matrix-table tbody th { background-color: #f1f5f9; border-right: 2px solid #cbd5e1; width: 18%; text-align: center; }
+.matrix-table tbody td { padding: 12px 16px; font-size: 0.9rem; }
+.col-clean { background-color: #f0fdf4; }
+.col-attack { background-color: #fef2f2; }
+.btn-defense-reveal { border-radius: 50px; background: linear-gradient(135deg, #2563eb, #1d4ed8); border: none; color: #fff; }
+.flow-step { flex: 1; min-width: 110px; text-align: center; padding: 10px 8px; border: 1px solid var(--border-color); border-radius: 8px; background: #fff; color: var(--text-secondary); font-size: 0.78rem; font-weight: 600; }
+.flow-step.active { border-color: var(--color-primary); color: var(--color-primary); background: #eff6ff; }
+.flow-step.done { border-color: var(--color-success); color: var(--color-success); background: #f0fdf4; }
+.flow-arrow { color: #94a3b8; font-weight: 700; align-self: center; }
+.trio-title { font-size: 0.85rem; font-weight: 700; margin-bottom: 8px; }
+.col-head { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; column-gap: 8px; row-gap: 2px; height: 52px; margin-bottom: 8px; overflow: hidden; }
+.matrix-table thead th { vertical-align: top; padding-top: 12px; }
+#attack-params-display .badge { font-size: 0.72rem; font-weight: 600; white-space: nowrap; }
+.page-role { font-size: 0.9rem; color: var(--text-secondary); max-width: 720px; }
+.defense-outcome-toast {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 1080;
+  width: min(460px, calc(100vw - 32px));
+  max-height: min(48vh, 440px);
+  overflow-y: auto;
+  margin: 0 !important;
+  box-shadow: 0 16px 40px rgba(15, 23, 42, .24);
+  opacity: 0;
+  transform: translate3d(0, calc(100% + 36px), 0);
+  transition: transform .45s cubic-bezier(.2,.75,.25,1), opacity .3s ease;
+  pointer-events: none;
+}
+.defense-outcome-toast.is-visible { opacity: 1; transform: translate3d(0, 0, 0); pointer-events: auto; }
+@media (min-width: 1200px) {
+  .defense-outcome-toast { right: clamp(100px, 15vw, 220px); bottom: clamp(40px, 5vh, 70px); }
+}
+@media (max-width: 575.98px) {
+  .defense-outcome-toast { right: 12px; bottom: 12px; width: calc(100vw - 24px); max-height: 55vh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .defense-outcome-toast { transition: none; }
+}
+
+/* VLAttack pages use the same dark header as the platform results page. */
+.navbar-custom { background: #3b4355 !important; border-bottom: 1px solid #303849 !important; box-shadow: 0 4px 10px rgba(15, 23, 42, .16); }
+.navbar-brand-custom { background: linear-gradient(90deg, #818cf8, #2dd4bf); background-clip: text; -webkit-background-clip: text; color: transparent !important; -webkit-text-fill-color: transparent; }
+.navbar-custom .nav-link-custom, .navbar-custom button.nav-dropdown-toggle { color: #94a3b8 !important; background: transparent; border: 1px solid transparent; }
+.navbar-custom .nav-link-custom.active, .navbar-custom button.nav-dropdown-toggle.active { color: #3b82f6 !important; background: #414969 !important; border: 1px solid #555f9a !important; }
+.navbar-custom .nav-link-custom:hover, .navbar-custom button.nav-dropdown-toggle:hover { color: #dbeafe !important; background: #46506a !important; }
+
+/* 透明 hover 通道：滑鼠從按鈕移到選單時不會因間距而收起 */
+.nav-dropdown-menu::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -8px;
+  height: 8px;
+}
+#tcvad-section{scroll-margin-top:120px}
+#tcvad-section{scroll-margin-top:120px}
+</style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-custom py-3">
+  <div class="container">
+    <a class="navbar-brand navbar-brand-custom" href="index.html">MLLM 攻防驗證平台</a>
+    <div class="collapse navbar-collapse show">
+      <ul class="navbar-nav ms-auto gap-1">
+        <li class="nav-item"><a class="nav-link nav-link-custom" href="index.html">平台導覽</a></li>
+        <li class="nav-item nav-dropdown">
+          <button type="button" class="nav-link nav-link-custom nav-dropdown-toggle active" aria-haspopup="true">VLAttack</button>
+          <ul class="nav-dropdown-menu">
+            <li><a class="active" href="vlattack-live.html">即時流程</a></li>
+            <li><a href="vlattack-cases.html">案例示範</a></li>
+            
+          </ul>
+        </li>
+        <li class="nav-item nav-dropdown">
+          <button type="button" class="nav-link nav-link-custom nav-dropdown-toggle" aria-haspopup="true" aria-expanded="false">AttackVLM</button>
+          <ul class="nav-dropdown-menu">
+            <li><a href="/attackvlm">即時流程</a></li>
+            <li><a href="/attackvlm-cases">案例示範</a></li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div class="container my-5">
+  <h1 class="section-title mb-2">即時流程：自己跑一輪</h1>
+  <p class="page-role mb-4">這頁當場跑實驗那一套：白盒 BLIP-pretrain 的 BSA PGD 只改像素，黑盒 BLIP-VQA 看答案有沒有變，再用 BLIP caption 的四維角距離和實驗一的 SVM 分風險。中風險會用 5×5 高斯重問。 <span id="device-badge" class="badge bg-secondary">檢查 GPU…</span></p>
+
+  <div class="content-card mb-4" style="border-left: 4px solid var(--color-primary); background: #f0f7ff;">
+    <h5 class="fw-bold text-primary mb-2">這張圖你會看到什麼</h5>
+    <p class="text-secondary mb-0" style="line-height:1.7;">請用 GPU 環境啟動。模型會在伺服器啟動時先載上 GPU，100 步仍要一點時間，但不會再掉回 CPU。旁邊的紅圖是像素差：<b>越接近紅色，像素差異越大</b>。圖下面的曲線是這一張自己的 BSA PGD loss。</p>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    <div class="flow-step active" data-step="1">1. 選圖</div><div class="flow-arrow">→</div>
+    <div class="flow-step" data-step="2">2. 攻擊</div><div class="flow-arrow">→</div>
+    <div class="flow-step" data-step="3">3. 風險分流</div><div class="flow-arrow">→</div>
+    <div class="flow-step" data-step="4">4. 去噪對照</div>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-lg-4">
+      <div class="content-card h-100" style="border-top: 4px solid var(--color-primary);">
+        <h5 class="fw-bold mb-3">1. 參數設定與攻擊生成 <span class="badge bg-primary">VLAttack</span></h5>
+        <label class="form-label text-secondary small">選內建圖或上傳</label>
+        <div class="d-flex gap-2 align-items-center mb-3">
+          <div class="photo-item text-center" style="width:70px;" onclick="selectDefaultImage()">
+            <img id="default-thumb" class="w-100 rounded-1" style="aspect-ratio:1/1;object-fit:cover;display:none;" alt="案例示例">
+            <span class="d-block mt-1 fw-bold" style="font-size:0.7rem;">示例</span>
+          </div>
+          <label for="file-upload" class="upload-box text-center d-flex flex-column justify-content-center align-items-center p-2" style="width:70px;height:85px;">
+            <span class="fw-bold text-secondary" style="font-size:0.7rem;">上傳</span>
+          </label>
+          <input id="file-upload" type="file" accept="image/*" style="display:none;" onchange="handleImageUpload(event)">
+        </div>
+        <label class="form-label small fw-bold">問題（攻擊時不改文字）</label>
+        <textarea class="form-control bg-light mb-3" id="prompt-input" rows="2">where is he looking?</textarea>
+        <label class="form-label d-flex justify-content-between small fw-bold"><span>擾動預算 ε（張量 L∞）</span><span id="eps-val" class="text-primary">0.125</span></label>
+        <input type="range" class="form-range" id="eps" min="0.025" max="0.125" step="0.025" value="0.125">
+        <label class="form-label d-flex justify-content-between small fw-bold"><span>步長 α</span><span id="alpha-val" class="text-primary">0.002</span></label>
+        <input type="range" class="form-range" id="alpha" min="0.001" max="0.01" step="0.001" value="0.002">
+        <label class="form-label d-flex justify-content-between small fw-bold mb-1"><span>優化步數</span><span id="steps-val" class="text-primary">100</span></label>
+        <input type="range" class="form-range mb-3" id="steps" min="20" max="100" step="20" value="100">
+        <p class="small text-secondary">預設就是實驗的 ε=0.125、α=0.002、100 步。圖會先縮成 480，再做和 dataloader 一樣的 0.5 正規化。</p>
+        <div class="d-flex justify-content-between mb-1" style="font-size:0.75rem;"><span id="opt-status" class="text-secondary fw-bold">等待啟動…</span><span id="opt-percent" class="text-primary fw-bold">0%</span></div>
+        <div class="custom-progress mb-3"><div class="custom-progress-bar" id="opt-progress-bar"></div></div>
+        <button class="btn btn-custom w-100 py-2" id="start-attack-btn" onclick="startVLAttack()">啟用純圖片干擾</button>
+      </div>
+    </div>
+    <div class="col-lg-8">
+      <div class="content-card p-0 overflow-hidden h-100">
+        <div class="bg-dark text-white px-3 py-2 d-flex justify-content-between">
+          <span class="fw-bold">2. 這一張：原圖、攻擊、放大差異</span>
+          <span class="badge bg-secondary">BLIP BSA PGD</span>
+        </div>
+        <table class="matrix-table text-center">
+          <thead>
+            <tr>
+              <th style="width:33%; background:#f0fdf4;">
+                <div class="col-head"><span class="text-success fw-bold">原圖</span></div>
+                <div class="image-box-wrapper mx-auto border bg-white p-1" style="height:180px;max-width:240px;">
+                  <img id="original-img" alt="案例原圖" style="display:none;">
+                </div>
+              </th>
+              <th style="width:33%; background:#fef2f2;">
+                <div class="col-head">
+                  <span class="text-danger fw-bold">攻擊後</span>
+                  <span id="attack-params-display" style="visibility:hidden;"></span>
+                </div>
+                <div class="image-box-wrapper mx-auto border bg-white p-1 position-relative" style="height:180px;max-width:240px;border-color:#ef4444 !important;">
+                  <span id="attack-placeholder" class="text-secondary fw-bold position-absolute" style="top:50%;left:50%;transform:translate(-50%,-50%);">［按左下按鈕開始］</span>
+                  <img id="attack-img" alt="adv" style="display:none;">
+                </div>
+              </th>
+              <th style="width:34%; background:#fff7ed;">
+                <div class="col-head"><span class="fw-bold" style="color:#c2410c;">放大差異</span></div>
+                <div class="image-box-wrapper mx-auto border bg-white p-1" style="height:180px;max-width:240px;">
+                  <span id="diff-placeholder" class="text-secondary">人眼幾乎看不出時，看這裡</span>
+                  <img id="diff-img" alt="diff" style="display:none;">
+                </div>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="col-clean text-success fw-bold" id="cell-clean-ans">原圖答案：［待計算］</td>
+              <td class="col-attack fw-bold" id="cell-metrics">攻擊後答案：［待計算］</td>
+              <td class="text-secondary small" id="cell-atk-ans">原圖跟攻擊圖的像素差異，越接近紅色，像素差異越大</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="px-3 pt-3 pb-2">
+          <h5 class="fw-bold mb-1">這一張的 BSA PGD loss</h5>
+          <p class="small text-secondary mb-2">直軸是這一次算出來的 loss，範圍會跟著這張圖自動伸縮，不是固定分數。loss 是特徵和原圖的餘弦相似度取負號再加總，所以是負的。曲線往上表示特徵被推離原圖；上下跳動是每一步隨機縮放造成的。</p>
+          <div style="height:220px;"><canvas id="tugOfWarChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row mb-5 text-center">
+    <div class="col-12">
+      <button class="btn btn-primary px-5 py-3 fs-5 fw-bold btn-defense-reveal" id="btn-main-tcvad" onclick="triggerTCVADPipeline()" disabled>啟動TC-VAD風險偵測</button>
+    </div>
+  </div>
+
+  <div id="tcvad-wrapper" style="display:none;">
+    <div class="content-card mb-4" id="tcvad-section">
+      <div class="section-header">
+        <h3 class="fw-bold mb-0 text-primary">3. 風險分流</h3>
+        <span class="badge bg-light text-primary border border-primary" id="tcvad-action">rotate ±5° × 10</span>
+      </div>
+      <div class="text-center text-secondary small fw-bold mb-2">r ≤ 0.3 放行　｜　中風險送 Stage 2　｜　r ≥ 0.7 攔截</div>
+      <p class="text-center text-secondary small mb-2">rotate ±5° × 10，每次 BLIP caption，四維角距離，再用實驗一 rotate_5 列擬合的 RBF SVM。r ≤ 0.3 放行，r ≥ 0.7 攔截。</p>
+      <div class="text-center small mb-4" id="tcvad-compare"></div>
+      <div class="row g-4">
+        <div class="col-md-4"><div class="slot-card" id="slot-low"><div class="fw-bold text-success">低風險</div><div class="slot-img-box" id="box-low"><span class="slot-empty-text">無樣本落入</span><img id="img-slot-low" style="display:none;" alt=""></div><div class="fw-bold" id="risk-val-low">Risk: ---</div><span class="risk-badge bg-light text-secondary" id="badge-low">待檢測</span></div></div>
+        <div class="col-md-4"><div class="slot-card" id="slot-med"><div class="fw-bold" style="color:#d97706;">中風險</div><div class="slot-img-box" id="box-med"><span class="slot-empty-text">無樣本落入</span><img id="img-slot-med" style="display:none;" alt=""></div><div class="fw-bold" id="risk-val-med">Risk: ---</div><span class="risk-badge bg-light text-secondary" id="badge-med">待檢測</span></div></div>
+        <div class="col-md-4"><div class="slot-card" id="slot-high"><div class="fw-bold text-danger">高風險</div><div class="slot-img-box" id="box-high"><span class="slot-empty-text">無樣本落入</span><img id="img-slot-high" style="display:none;" alt=""></div><div class="fw-bold" id="risk-val-high">Risk: ---</div><span class="risk-badge bg-light text-secondary" id="badge-high">待檢測</span></div></div>
+      </div>
+      <div class="mt-4 p-3 border rounded-3 bg-light">
+        <button type="button" class="btn btn-link fw-bold text-primary text-decoration-none p-0" id="btn-view-live-stage1-details" data-bs-toggle="modal" data-bs-target="#liveStage1DetailsModal" disabled>
+          查看第一階段的 11 句描述與四個特徵
+        </button>
+        <p class="small text-secondary mb-0 mt-2">風險偵測完成後，查看原圖與 10 張固定旋轉圖的 BLIP 描述，以及本次偵測計算的四個特徵。</p>
+      </div>
+    </div>
+    <div class="text-center mb-5" id="enable-defense-container" style="display:none;">
+      <button class="btn btn-primary px-5 py-3 fs-5 fw-bold btn-defense-reveal" id="btn-open-defense" onclick="openDefenseSection()">開啟防禦</button>
+    </div>
+    <div class="content-card" id="defense-section" style="display:none;">
+      <div class="section-header">
+        <h3 class="fw-bold mb-0 text-primary">4. 去噪對照</h3>
+        <span class="badge bg-secondary">5×5　σ*=0.8　σ_det=1.5</span>
+      </div>
+      <div class="row g-3 mb-4">
+        <div class="col-md-4">
+          <div class="text-center trio-title text-success">原圖</div>
+          <div class="image-box-wrapper border bg-white mx-auto" style="height:180px;"><img id="def-img-ori" alt="ori"></div>
+        </div>
+        <div class="col-md-4">
+          <div class="text-center trio-title text-danger">攻擊後</div>
+          <div class="image-box-wrapper border bg-white mx-auto" style="height:180px;"><img id="def-img-atk" alt="atk"></div>
+        </div>
+        <div class="col-md-4">
+          <div class="text-center trio-title" style="color:#15803d;">去噪後</div>
+          <div class="image-box-wrapper border bg-white mx-auto" style="height:180px;"><img id="def-img-purified" alt="purified"></div>
+          <small class="d-block text-center text-secondary fw-bold mt-2" id="def-caption"></small>
+        </div>
+      </div>
+      <div class="p-4 bg-white border rounded">
+        <label class="form-label fw-bold">乾淨輸入</label>
+        <textarea class="form-control bg-light mb-3" rows="2" readonly id="txt-clean"></textarea>
+        <label class="form-label fw-bold text-danger">攻擊之後</label>
+        <textarea class="form-control bg-light text-danger fw-bold mb-3" rows="2" readonly id="txt-attack"></textarea>
+        <label class="form-label fw-bold text-success" id="defend-label">防禦之後</label>
+        <textarea class="form-control bg-light text-success fw-bold" rows="2" readonly id="txt-defend"></textarea>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+      <div id="defense-outcome" class="alert alert-secondary defense-outcome-toast d-flex align-items-start gap-3" role="status" aria-live="polite" aria-hidden="true" style="display:none;">
+        <span id="defense-outcome-icon" class="fs-3" aria-hidden="true">ℹ️</span>
+        <div class="flex-grow-1">
+          <div id="defense-outcome-title" class="fw-bold fs-5"></div>
+          <div id="defense-outcome-detail" class="mt-1"></div>
+          <div id="defense-probe-detail" class="small mt-2"></div>
+        </div>
+        <button type="button" class="btn-close" aria-label="關閉防禦結果" onclick="dismissDefenseOutcome()"></button>
+      </div>
+
+<!-- 第一階段 BLIP 描述與四個特徵光箱 -->
+<div class="modal fade" id="liveStage1DetailsModal" tabindex="-1" aria-labelledby="liveStage1DetailsModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-xl modal-dialog-scrollable" style="max-width:1150px;">
+    <div class="modal-content border-0 shadow-lg">
+      <div class="modal-header bg-dark text-white">
+        <h5 class="modal-title fw-bold" id="liveStage1DetailsModalLabel">第一階段防禦：BLIP 描述與四個特徵</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="關閉"></button>
+      </div>
+      <div class="modal-body p-4">
+        <div class="mb-3"><span class="form-label fw-bold">轉換設定</span><div class="form-control bg-light">固定旋轉（rotate_5）：原圖 + 10 張旋轉圖</div></div>
+        <p class="small text-secondary" id="live-stage1-details-note">完成風險偵測後顯示。</p>
+        <ol id="live-stage1-caption-list" class="small text-dark ps-4 mb-4" style="line-height:1.7;"></ol>
+        <div class="border-top pt-3">
+          <h6 class="fw-bold text-primary mb-2">本次偵測的四個特徵</h6>
+          <div class="row row-cols-1 row-cols-md-2 g-2">
+            <div class="col"><div class="border rounded-3 bg-light p-3 h-100"><div class="small text-secondary">中心不一致度（D_center）</div><div class="fw-bold" id="live-feature-d-center">尚未回傳</div></div></div>
+            <div class="col"><div class="border rounded-3 bg-light p-3 h-100"><div class="small text-secondary">語意離散程度（D_IQR）</div><div class="fw-bold" id="live-feature-d-iqr">尚未回傳</div></div></div>
+            <div class="col"><div class="border rounded-3 bg-light p-3 h-100"><div class="small text-secondary">尾端轉換敏感度（D_tail）</div><div class="fw-bold" id="live-feature-d-tail">尚未回傳</div></div></div>
+            <div class="col"><div class="border rounded-3 bg-light p-3 h-100"><div class="small text-secondary">高尾端角距離（D_q95）</div><div class="fw-bold" id="live-feature-d-q95">尚未回傳</div></div></div>
+          </div>
+          <p class="small text-secondary mt-3 mb-0" id="live-stage1-features-note">風險分數不是攻擊成功機率。</p>
+        </div>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">關閉</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+function sameSite(url) {
+  if (!url || /^https?:\/\//.test(url)) return url;
+  return new URL(String(url).replace(/^\//, ""), window.location.href).toString();
+}
+function api(path) { return sameSite(path); }
+async function readJson(res) {
+  const text = await res.text();
+  try { return JSON.parse(text); }
+  catch (err) { throw new Error(text.slice(0, 180) || res.statusText); }
+}
+let defaultUrl = null;
+let defaultQuestion = '';
+let sourceBlob = null;
+let jobId = null;
+let lastAttack = null;
+let lastDetect = null;
+let defenseRunning = false;
+let tugOfWarChart;
+
+document.getElementById('eps').oninput = e => document.getElementById('eps-val').innerText = Number(e.target.value).toFixed(3);
+document.getElementById('alpha').oninput = e => document.getElementById('alpha-val').innerText = Number(e.target.value).toFixed(3);
+document.getElementById('steps').oninput = e => document.getElementById('steps-val').innerText = e.target.value;
+
+function setFlow(n) {
+  document.querySelectorAll('.flow-step').forEach(el => {
+    const s = Number(el.dataset.step);
+    el.classList.remove('active', 'done');
+    if (s < n) el.classList.add('done');
+    else if (s === n) el.classList.add('active');
+  });
+}
+
+function resetAttackView() {
+  jobId = null; lastAttack = null; lastDetect = null;
+  const outcomePanel = document.getElementById('defense-outcome');
+  outcomePanel.classList.remove('is-visible', 'alert-secondary', 'alert-success', 'alert-danger', 'alert-warning');
+  outcomePanel.style.display = 'none';
+  outcomePanel.setAttribute('aria-hidden', 'true');
+  document.getElementById('enable-defense-container').style.display = 'none';
+  document.getElementById('defense-section').style.display = 'none';
+  resetSlots();
+  document.getElementById('attack-placeholder').style.display = 'block';
+  document.getElementById('attack-img').style.display = 'none';
+  document.getElementById('diff-placeholder').style.display = 'inline';
+  document.getElementById('diff-img').style.display = 'none';
+  document.getElementById('attack-params-display').style.visibility = 'hidden';
+  document.getElementById('cell-clean-ans').innerText = '原圖答案：［待計算］';
+  document.getElementById('cell-metrics').innerText = '攻擊後答案：［待計算］';
+  document.getElementById('cell-atk-ans').innerText = '原圖跟攻擊圖的像素差異，越接近紅色，像素差異越大';
+  document.getElementById('opt-percent').innerText = '0%';
+  document.getElementById('opt-progress-bar').style.width = '0%';
+  document.getElementById('opt-status').innerText = '等待啟動…';
+  document.getElementById('btn-main-tcvad').disabled = true;
+  document.getElementById('btn-main-tcvad').innerText = '先完成攻擊，再啟動 TC-VAD';
+  document.getElementById('tcvad-wrapper').style.display = 'none';
+  resetLiveStage1Details();
+  setFlow(1);
+}
+
+async function blobFromUrl(url) {
+  const res = await fetch(url);
+  return await res.blob();
+}
+
+function handleImageUpload(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  sourceBlob = file;
+  const url = URL.createObjectURL(file);
+  document.getElementById('original-img').src = url;
+  document.getElementById('original-img').style.display = 'inline-block';
+  resetAttackView();
+}
+
+async function selectDefaultImage() {
+  if (!defaultUrl) return;
+  const original = document.getElementById('original-img');
+  original.src = defaultUrl;
+  original.style.display = 'inline-block';
+  document.getElementById('prompt-input').value = defaultQuestion;
+  sourceBlob = await blobFromUrl(defaultUrl);
+  resetAttackView();
+}
+
+async function startVLAttack() {
+  const btn = document.getElementById('start-attack-btn');
+  btn.disabled = true;
+  resetAttackView();
+  btn.innerText = '正在跑 BLIP PGD…';
+  setFlow(2);
+  document.getElementById('opt-status').innerText = '載入模型並做 BSA PGD，請稍候…';
+  document.getElementById('opt-progress-bar').style.width = '55%';
+  document.getElementById('opt-percent').innerText = '計算中';
+  if (!sourceBlob) sourceBlob = await blobFromUrl(defaultUrl);
+  const fd = new FormData();
+  fd.append('image', sourceBlob, 'input.png');
+  fd.append('question', document.getElementById('prompt-input').value);
+  fd.append('eps', document.getElementById('eps').value);
+  fd.append('alpha', document.getElementById('alpha').value);
+  fd.append('steps', document.getElementById('steps').value);
+  try {
+    const res = await fetch(api('api/vlattack/live/attack'), { method: 'POST', body: fd });
+    const data = await readJson(res);
+    if (!res.ok) throw new Error(data.error || '攻擊失敗');
+    jobId = data.job_id; lastAttack = data;
+    document.getElementById('opt-progress-bar').style.width = '100%';
+    document.getElementById('opt-percent').innerText = '100%';
+    document.getElementById('attack-placeholder').style.display = 'none';
+    const img = document.getElementById('attack-img');
+    img.src = sameSite(data.adv_url) + '?t=' + Date.now();
+    img.style.display = 'block';
+    document.getElementById('original-img').src = sameSite(data.original_url) + '?t=' + Date.now();
+    const dimg = document.getElementById('diff-img');
+    if (data.diff_url) {
+      document.getElementById('diff-placeholder').style.display = 'none';
+      dimg.src = sameSite(data.diff_url) + '?t=' + Date.now();
+      dimg.style.display = 'block';
+    }
+    document.getElementById('attack-params-display').style.visibility = 'visible';
+    document.getElementById('attack-params-display').innerHTML =
+      `<span class="badge border border-danger text-danger bg-white">L∞=${Number(data.linf).toFixed(3)}　steps=${data.steps}</span>`;
+    document.getElementById('cell-clean-ans').innerText = '原圖答案：' + data.original_answer;
+    document.getElementById('cell-metrics').innerText = '攻擊後：' + data.adversarial_answer + '　SSIM ' + Number(data.ssim).toFixed(3);
+    document.getElementById('cell-atk-ans').innerText = '原圖跟攻擊圖的像素差異，越接近紅色，像素差異越大';
+    const verdict = data.attack_success ? '答案變了，這一張攻擊成功' : '答案沒變，這一張沒有攻擊成功';
+    const deviceNote = data.gpu_name ? `（${data.device} ${data.gpu_name}）` : '';
+    document.getElementById('opt-status').innerHTML = `<span class="text-success fw-bold">${data.original_answer} → ${data.adversarial_answer}。${verdict}${deviceNote}。</span>`;
+    document.getElementById('btn-main-tcvad').disabled = false;
+    document.getElementById('btn-main-tcvad').innerText = '啟動TC-VAD風險偵測';
+    updateLiveChart(data.history || []);
+    setFlow(3);
+  } catch (err) {
+    document.getElementById('opt-status').innerHTML = `<span class="text-danger">${err.message}</span>`;
+  }
+  btn.disabled = false; btn.innerText = '重新產生對抗擾動';
+}
+
+const LIVE_FEATURE_FIELDS = [
+  ['d_center', 'live-feature-d-center'],
+  ['d_iqr', 'live-feature-d-iqr'],
+  ['d_tail', 'live-feature-d-tail'],
+  ['d_q95', 'live-feature-d-q95']
+];
+function parseLiveArray(value) {
+  if (Array.isArray(value)) return value;
+  if (typeof value === 'string' && value.trim()) {
+    try { const parsed = JSON.parse(value); return Array.isArray(parsed) ? parsed : []; } catch (_) {}
+  }
+  return [];
+}
+function resetLiveStage1Details() {
+  const button = document.getElementById('btn-view-live-stage1-details');
+  if (button) button.disabled = true;
+  document.getElementById('live-stage1-caption-list').replaceChildren();
+  document.getElementById('live-stage1-details-note').textContent = '完成風險偵測後顯示。';
+  document.getElementById('live-stage1-features-note').textContent = '風險分數不是攻擊成功機率。';
+  LIVE_FEATURE_FIELDS.forEach(([, id]) => document.getElementById(id).textContent = '尚未回傳');
+}
+function renderLiveStage1Details(data) {
+  const attack = data?.attack || {};
+  const stage = data?.stage1?.attack || data?.stage1 || {};
+  const detail = attack.captions || attack.features ? attack : stage;
+  const captions = parseLiveArray(detail.captions || detail.captions_json || data.captions || data.captions_json);
+  const names = parseLiveArray(detail.caption_names || detail.caption_names_json || data.caption_names);
+  const features = detail.features || detail.feature_values || data.features || {};
+  const list = document.getElementById('live-stage1-caption-list');
+  list.replaceChildren();
+  captions.forEach((caption, index) => {
+    const item = document.createElement('li');
+    item.textContent = `${names[index] || (index === 0 ? '原圖' : `固定旋轉 ${index}`)}：${caption}`;
+    list.appendChild(item);
+  });
+  document.getElementById('live-stage1-details-note').textContent = captions.length === 11
+    ? '本次攻擊圖的原圖與 10 張固定旋轉圖描述。'
+    : captions.length ? `目前取得 ${captions.length} 句描述。` : (data?.caption_error ? `描述產生失敗：${data.caption_error}` : '偵測 API 沒有回傳 BLIP 描述。');
+  let count = 0;
+  LIVE_FEATURE_FIELDS.forEach(([key, id]) => {
+    const raw = features[key] ?? detail[key] ?? attack[key] ?? data[key];
+    const value = raw === null || raw === undefined || raw === '' ? NaN : Number(raw);
+    document.getElementById(id).textContent = Number.isFinite(value) ? value.toFixed(4) : '尚未回傳';
+    if (Number.isFinite(value)) count++;
+  });
+  document.getElementById('live-stage1-features-note').textContent = count === 4
+    ? '四個數值為本次對抗圖的第一階段特徵；風險分數不是攻擊成功機率。'
+    : `目前收到 ${count}/4 個特徵；請確認 live/detect 回應包含 d_center、d_iqr、d_tail、d_q95。` ;
+  document.getElementById('btn-view-live-stage1-details').disabled = false;
+}
+
+function resetSlots() {
+  ['low','med','high'].forEach(type => {
+    document.getElementById('slot-' + type).className = 'slot-card';
+    document.getElementById('img-slot-' + type).style.display = 'none';
+    document.getElementById('box-' + type).querySelector('.slot-empty-text').style.display = 'inline';
+    document.getElementById('risk-val-' + type).innerText = 'Risk: ---';
+    document.getElementById('badge-' + type).className = 'risk-badge bg-light text-secondary';
+    document.getElementById('badge-' + type).innerText = '待檢測';
+  });
+}
+
+async function loadLiveAttackCaptions(detectData) {
+  const attack = detectData.attack || (detectData.attack = {});
+  const currentCaptions = parseLiveArray(attack.captions || attack.captions_json || detectData.captions || detectData.captions_json);
+  if (currentCaptions.length === 11) return;
+  if (!lastAttack?.adv_url) throw new Error('找不到本次攻擊圖片，無法產生 BLIP 描述。');
+
+  const response = await fetch(api('api/vlattack/live/captions'), {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({job_id: jobId, image_url: lastAttack.adv_url, method: 'rotate_5'})
+  });
+  const captionsResult = await readJson(response);
+  if (!response.ok) throw new Error(captionsResult.error || `HTTP ${response.status}`);
+  if (!Array.isArray(captionsResult.captions) || captionsResult.captions.length !== 11) {
+    throw new Error(`BLIP 應回傳 11 句，目前收到 ${captionsResult.captions?.length || 0} 句`);
+  }
+  attack.captions = captionsResult.captions;
+  attack.caption_names = captionsResult.caption_names || [];
+  attack.n_captions = captionsResult.n_captions || captionsResult.captions.length;
+}
+
+function scrollToTCVADResult() {
+  const section = document.getElementById('tcvad-section');
+  if (section) requestAnimationFrame(() => section.scrollIntoView({behavior: 'smooth', block: 'start'}));
+}
+
+async function triggerTCVADPipeline() {
+  if (!jobId) return;
+  const mainBtn = document.getElementById('btn-main-tcvad');
+  mainBtn.disabled = true;
+  mainBtn.innerText = '正在執行 TC-VAD 與 BLIP 描述…';
+
+  // Keep the current page visible while the detection and caption jobs run.
+  // Reveal and populate the result section only after both responses are ready.
+  try {
+    const res = await fetch(api('api/vlattack/live/detect'), {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({job_id: jobId})
+    });
+    const data = await readJson(res);
+    if (!res.ok) throw new Error(data.error || 'TC-VAD 偵測失敗');
+
+    await loadLiveAttackCaptions(data);
+    const atk = data.attack || {};
+    const clean = data.clean || {};
+    const risk = Number(atk.risk_score);
+    const bin = atk.risk_bin === 'mid' ? 'mid' : atk.risk_bin;
+    const map = {
+      low: ['risk-low', '低風險（放行）'],
+      mid: ['risk-med', '中風險（Stage 2）'],
+      high: ['risk-high', '高風險（攔截）']
+    };
+    if (!Number.isFinite(risk) || !map[bin]) throw new Error('TC-VAD 回傳的風險結果不完整');
+
+    lastDetect = data;
+    renderLiveStage1Details(data);
+    document.getElementById('tcvad-wrapper').style.display = 'block';
+    document.getElementById('defense-section').style.display = 'none';
+    document.getElementById('enable-defense-container').style.display = 'none';
+    setFlow(3);
+    resetSlots();
+
+    const slotKey = bin === 'mid' ? 'med' : bin;
+    document.getElementById('tcvad-compare').innerHTML =
+      `對抗圖 r=${risk.toFixed(3)}（${atk.risk_bin}）。同一張乾淨圖 r=${Number(clean.risk_score).toFixed(3)}（${clean.risk_bin}）。`;
+    document.getElementById('tcvad-action').innerText = atk.action || map[bin][1];
+    const slotCard = document.getElementById('slot-' + slotKey);
+    const img = document.getElementById('img-slot-' + slotKey);
+    const box = document.getElementById('box-' + slotKey);
+    slotCard.className = 'slot-card slot-active';
+    box.querySelector('.slot-empty-text').style.display = 'none';
+    img.src = data.adv_url || lastAttack.adv_url;
+    img.style.display = 'inline-block';
+    document.getElementById('risk-val-' + slotKey).innerText = `Risk: ${risk.toFixed(3)} (${Math.round(risk * 100)}%)`;
+    document.getElementById('badge-' + slotKey).className = 'risk-badge ' + map[bin][0];
+    document.getElementById('badge-' + slotKey).innerText = map[bin][1];
+
+    const defenseContainer = document.getElementById('enable-defense-container');
+    const defBtn = document.getElementById('btn-open-defense');
+    if (bin === 'mid') {
+      // Stage 2 / SSS is reserved for medium-risk inputs only.
+      defenseContainer.style.display = 'block';
+      defBtn.innerText = '開啟 Stage 2 / SSS 去噪';
+    } else {
+      // Low is released and high is blocked at Stage 1; neither runs Stage 2.
+      defenseContainer.style.display = 'none';
+      document.getElementById('defense-section').style.display = 'none';
+    }
+
+    mainBtn.innerText = '重新執行 TC-VAD';
+    scrollToTCVADResult();
+  } catch (err) {
+    document.getElementById('opt-status').textContent = `TC-VAD 失敗：${err.message}`;
+    document.getElementById('opt-status').className = 'text-danger fw-bold';
+    mainBtn.innerText = '重試 TC-VAD 偵測';
+  } finally {
+    mainBtn.disabled = false;
+  }
+}
+
+async function openDefenseSection() {
+  const riskBin = lastDetect?.attack?.risk_bin === 'mid'
+    ? 'mid'
+    : lastDetect?.attack?.risk_bin;
+  if (!jobId || defenseRunning || riskBin !== 'mid') return;
+  defenseRunning = true;
+  const button = document.getElementById('btn-open-defense');
+  const buttonLabel = button.innerText;
+  button.disabled = true;
+  button.innerText = '正在執行第二階段，請稍候…';
+  const defSec = document.getElementById('defense-section');
+  try {
+    // Keep the button and current page visible until the defense response and
+    // all three result images are ready; never expose the empty result frame.
+    const res = await fetch(api('api/vlattack/live/defend'), {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({job_id: jobId})
+    });
+    const data = await readJson(res);
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+
+    const stamp = `?t=${Date.now()}`;
+    const imageUrls = [
+      sameSite(data.original_url || lastAttack.original_url),
+      sameSite(data.adv_url || lastAttack.adv_url),
+      sameSite(data.purified_url)
+    ];
+    if (imageUrls.some(url => !url)) throw new Error('第二階段未回傳完整圖片');
+    await Promise.all(imageUrls.map(url => new Promise((resolve, reject) => {
+      const image = new Image();
+      image.onload = resolve;
+      image.onerror = () => reject(new Error('第二階段圖片載入失敗'));
+      image.src = url + stamp;
+    })));
+
+    document.getElementById('def-img-ori').src = imageUrls[0] + stamp;
+    document.getElementById('def-img-atk').src = imageUrls[1] + stamp;
+    document.getElementById('def-img-purified').src = imageUrls[2] + stamp;
+    renderDefenseOutcome(data);
+    document.getElementById('def-caption').innerText = data.probe_answer
+      ? `σ=1.5 探針輸出：${data.probe_answer}`
+      : '未回傳探針答案';
+    document.getElementById('txt-clean').value = `問題：${data.question || document.getElementById('prompt-input').value}\n回答：${data.original_answer || ''}`;
+    document.getElementById('txt-attack').value = `回答：${data.adversarial_answer || ''}\n風險 r=${Number(lastDetect?.attack?.risk_score).toFixed(3)}（${lastDetect?.attack?.action || ''}）`;
+    document.getElementById('txt-defend').value =
+      `σ=0.8 去噪後答案：${data.kept_answer || '未回傳'}\nσ=1.5 探針答案：${data.probe_answer || '未回傳'}`;
+
+    defSec.style.display = 'block';
+    document.getElementById('enable-defense-container').style.display = 'none';
+    setFlow(4);
+    requestAnimationFrame(() => defSec.scrollIntoView({behavior:'smooth', block:'start'}));
+  } catch (err) {
+    button.disabled = false;
+    button.innerText = buttonLabel;
+    document.getElementById('opt-status').textContent = `第二階段失敗：${err.message}`;
+    document.getElementById('opt-status').className = 'text-danger fw-bold';
+  } finally {
+    defenseRunning = false;
+  }
+}
+
+function normalizeVqaAnswer(value) {
+  return String(value || '').toLowerCase().trim()
+    .replace(/^["'“”‘’]+|["'“”‘’]+$/g, '')
+    .replace(/[.,!?;:，。！？；：]/g, '')
+    .replace(/\s+/g, ' ');
+}
+
+function probeInterpretation(data) {
+  const clean = normalizeVqaAnswer(data.original_answer);
+  const attacked = normalizeVqaAnswer(data.adversarial_answer);
+  const probe = normalizeVqaAnswer(data.probe_answer);
+  if (!probe) return 'σ=1.5 探針沒有回傳答案，無法比較原圖語意。';
+  if (clean && probe === clean) {
+    return `探針輸出與原圖答案「${data.original_answer}」一致；這是探針訊號，不代表實際修復成功。`;
+  }
+  if (clean && attacked && probe === attacked && attacked !== clean) {
+    return `探針輸出仍與攻擊後答案「${data.adversarial_answer}」一致，未回到原圖答案「${data.original_answer}」。`;
+  }
+  return `探針輸出「${data.probe_answer}」未回到原圖答案「${data.original_answer || '—'}」，沒有呈現原圖語意恢復。`;
+}
+
+function defenseOutcomeSummary(data) {
+  const clean = normalizeVqaAnswer(data.original_answer);
+  const attacked = normalizeVqaAnswer(data.adversarial_answer);
+  const defended = normalizeVqaAnswer(data.kept_answer);
+  if (!clean || !attacked || !defended) return '回答資料不完整，無法判定。';
+  if (clean === attacked) return '本次攻擊未改變原圖答案，無法據此判定防禦成敗。';
+  if (clean === defended) return '防禦成功，去噪後答案已恢復原圖答案。';
+  return '防禦失敗，去噪後答案仍未恢復原圖答案。';
+}
+
+function alignDefenseOutcomeToPanel() {
+  const panel = document.getElementById('defense-outcome');
+  const section = document.getElementById('defense-section');
+  if (!panel || !section) return;
+  const rect = section.getBoundingClientRect();
+  panel.style.right = `${Math.max(12, window.innerWidth - rect.right + 12)}px`;
+}
+window.addEventListener('resize', alignDefenseOutcomeToPanel);
+window.addEventListener('scroll', alignDefenseOutcomeToPanel, { passive: true });
+
+function dismissDefenseOutcome() {
+  const panel = document.getElementById('defense-outcome');
+  panel.classList.remove('is-visible');
+  panel.setAttribute('aria-hidden', 'true');
+}
+
+function renderDefenseOutcome(data) {
+  const clean = normalizeVqaAnswer(data.original_answer);
+  const attacked = normalizeVqaAnswer(data.adversarial_answer);
+  const defended = normalizeVqaAnswer(data.kept_answer);
+  const probe = String(data.probe_answer || '').trim();
+  const panel = document.getElementById('defense-outcome');
+  const title = document.getElementById('defense-outcome-title');
+  const detail = document.getElementById('defense-outcome-detail');
+  const probeDetail = document.getElementById('defense-probe-detail');
+  const icon = document.getElementById('defense-outcome-icon');
+  const defendLabel = document.getElementById('defend-label');
+  panel.style.display = 'flex';
+  alignDefenseOutcomeToPanel();
+  panel.classList.remove('is-visible', 'alert-secondary', 'alert-success', 'alert-danger', 'alert-warning');
+  panel.setAttribute('aria-hidden', 'false');
+
+  const attackChanged = Boolean(clean && attacked && clean !== attacked);
+  if (!clean || !attacked || !defended) {
+    panel.classList.add('alert-warning');
+    icon.textContent = '⚠️';
+    title.textContent = '無法判定防禦成敗';
+    defendLabel.className = 'form-label fw-bold text-warning';
+    detail.textContent = '原圖、攻擊圖或 σ=0.8 去噪後答案資料不完整。';
+  } else if (!attackChanged) {
+    panel.classList.add('alert-secondary');
+    icon.textContent = 'ℹ️';
+    title.textContent = '本次攻擊未改變模型答案';
+    defendLabel.className = 'form-label fw-bold text-secondary';
+    detail.textContent = `原圖答案與攻擊後答案皆為「${data.original_answer}」，因此不能將這次結果算作防禦成功。`;
+  } else if (defended === clean) {
+    panel.classList.add('alert-success');
+    icon.textContent = '✅';
+    title.textContent = '防禦成功｜答案已恢復';
+    defendLabel.className = 'form-label fw-bold text-success';
+    detail.textContent = `攻擊使答案由「${data.original_answer}」變成「${data.adversarial_answer}」；σ=0.8 去噪後回到「${data.kept_answer}」。`;
+  } else {
+    panel.classList.add('alert-danger');
+    icon.textContent = '❌';
+    title.textContent = '防禦失敗｜攻擊仍未修復';
+    defendLabel.className = 'form-label fw-bold text-danger';
+    detail.textContent = `原圖答案是「${data.original_answer}」，攻擊後變成「${data.adversarial_answer}」；σ=0.8 去噪後仍是「${data.kept_answer}」，沒有恢復原答案。`;
+  }
+
+  const probeSummary = probe
+    ? `攻擊後答案「${data.adversarial_answer || '—'}」→ 探針輸出「${probe}」。${probeInterpretation(data)}`
+    : '未回傳探針答案，無法比較原圖語意。';
+  probeDetail.textContent =
+    `σ=1.5 是穩定性探針的加噪強度，不是實際修復強度。${probeSummary} ${defenseOutcomeSummary(data)}`;
+
+  requestAnimationFrame(() => panel.classList.add('is-visible'));
+}
+
+function updateLiveChart(history) {
+  tugOfWarChart.data.labels = history.map(h => h.step);
+  tugOfWarChart.data.datasets[0].data = history.map(h => h.loss);
+  tugOfWarChart.update();
+}
+
+function initCharts() {
+  tugOfWarChart = new Chart(document.getElementById('tugOfWarChart').getContext('2d'), {
+    type: 'line',
+    data: { labels: [], datasets: [
+      { label: 'BSA PGD loss', data: [], borderColor: '#2563eb', tension: 0.2 }
+    ]},
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+  });
+}
+
+async function refreshDeviceBadge() {
+  const badge = document.getElementById('device-badge');
+  try {
+    const res = await fetch(api('api/vlattack/live/status'));
+    const data = await readJson(res);
+    if (data.cuda && data.gpu_name) {
+      badge.className = 'badge bg-success';
+      badge.innerText = (data.loaded ? 'GPU 已就緒：' : 'GPU：') + data.gpu_name;
+    } else {
+      badge.className = 'badge bg-danger';
+      badge.innerText = data.error || '沒有 CUDA，請用 vlattack_gpu 啟動';
+    }
+  } catch (err) {
+    badge.className = 'badge bg-danger';
+    badge.innerText = err.message || '無法確認 GPU';
+  }
+}
+
+window.onload = async function() {
+  initCharts();
+  refreshDeviceBadge();
+  const attackButton = document.getElementById('start-attack-btn');
+  attackButton.disabled = true;
+  document.getElementById('opt-status').innerText = '載入案例示例…';
+  try {
+    // Reuse the G_attack_mid person case shown on the case-demo page.
+    const response = await fetch(api('api/vlattack/sample/G_attack_mid'));
+    const sample = await readJson(response);
+    if (!response.ok) throw new Error(sample.error || `HTTP ${response.status}`);
+    if (!sample.images || !sample.images.ori) throw new Error('案例沒有原圖網址');
+
+    defaultUrl = sameSite(sample.images.ori);
+    defaultQuestion = sample.question || '';
+    document.getElementById('default-thumb').src = defaultUrl;
+    document.getElementById('default-thumb').style.display = 'block';
+    const original = document.getElementById('original-img');
+    original.src = defaultUrl;
+    original.style.display = 'inline-block';
+    document.getElementById('prompt-input').value = defaultQuestion;
+    sourceBlob = await blobFromUrl(defaultUrl);
+    resetAttackView();
+    document.getElementById('opt-status').innerText = '已載入案例示例，可開始攻擊。';
+  } catch (err) {
+    document.getElementById('opt-status').innerText = `案例圖片載入失敗：${err.message}`;
+  } finally {
+    attackButton.disabled = !sourceBlob;
+  }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

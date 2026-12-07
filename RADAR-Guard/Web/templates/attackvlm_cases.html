@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AttackVLM 案例示範</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+<style>
+:root{--bg-page:#f8fafc;--bg-card:#fff;--border-color:#e2e8f0;--text-primary:#0f172a;--text-secondary:#64748b;--color-primary:#2563eb;--color-danger:#dc2626;--color-success:#16a34a}
+body{background:var(--bg-page);color:var(--text-primary);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background-image:radial-gradient(at 0 0,rgba(99,102,241,.1),transparent 50%),radial-gradient(at 100% 100%,rgba(16,185,129,.08),transparent 50%);background-attachment:fixed;min-height:100vh}
+.navbar-nav{flex-direction:row;flex-wrap:wrap;align-items:center}.navbar-custom{position:sticky;top:0;z-index:1050;background:#fff!important;border-bottom:1px solid var(--border-color)}.navbar-brand-custom{color:var(--text-primary)!important;-webkit-text-fill-color:var(--text-primary);background:none}.navbar-custom .nav-link-custom,.navbar-custom button.nav-dropdown-toggle{color:#334155!important;background:transparent;border:0}.navbar-custom .nav-link-custom:hover,.navbar-custom button.nav-dropdown-toggle:hover{color:var(--color-primary)!important;background:#f1f5f9}.nav-dropdown{position:relative}.nav-dropdown-menu{display:none;position:absolute;top:calc(100% + 6px);left:0;min-width:168px;margin:0;padding:6px;list-style:none;background:#fff;border:1px solid var(--border-color);border-radius:8px;box-shadow:0 10px 24px #0f172a1f;z-index:1060}.nav-dropdown:hover>.nav-dropdown-menu,.nav-dropdown:focus-within>.nav-dropdown-menu,.nav-dropdown.open>.nav-dropdown-menu{display:block}.nav-dropdown-menu::before{content:"";position:absolute;left:0;right:0;top:-8px;height:8px}.nav-dropdown-menu a{display:block;padding:8px 12px;border-radius:6px;color:#334155!important;text-decoration:none;font-weight:500;white-space:nowrap}.nav-dropdown-menu a:hover,.nav-dropdown-menu a.active{color:var(--color-primary)!important;background:#f1f5f9}
+.content-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:8px;padding:24px;margin-bottom:24px}.section-title{font-weight:700;color:var(--text-primary)}.page-role{font-size:.9rem;color:var(--text-secondary);max-width:760px}.btn-custom{background:var(--color-primary);color:#fff;font-weight:600;border:0;border-radius:6px}.btn-custom:hover{background:#1d4ed8;color:#fff}.case-choice{border:2px solid transparent;border-radius:6px;background:#fff;padding:10px 12px;min-width:135px;text-align:left;cursor:pointer}.case-choice.active{border-color:var(--color-primary);background:#eff6ff}.case-choice:hover{border-color:#93c5fd}.flow-step{flex:1;min-width:110px;text-align:center;padding:10px 8px;border:1px solid var(--border-color);border-radius:8px;font-size:.78rem;font-weight:600;color:var(--text-secondary);background:#fff}.flow-step.active{border-color:var(--color-primary);color:var(--color-primary);background:#eff6ff}.flow-step.done{border-color:var(--color-success);color:var(--color-success);background:#f0fdf4}.flow-arrow{color:#94a3b8;font-weight:700;align-self:center}.image-box-wrapper{width:min(100%,240px);aspect-ratio:1/1;background:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden;margin-inline:auto}.image-box-wrapper img{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain}.caption-space{height:112px;display:flex;flex-direction:column;justify-content:center;overflow:hidden;padding:0 8px;line-height:1.35}.matrix-table .image-box-wrapper{width:calc(100% - 24px);max-width:360px;height:260px;aspect-ratio:auto}.matrix-table .image-box-wrapper img{object-fit:contain}.matrix-table{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0}.matrix-table td,.matrix-table th{vertical-align:middle;border-bottom:1px solid var(--border-color);padding:12px}.matrix-table tbody tr:last-child{height:116px}.matrix-table tbody tr:last-child th,.matrix-table tbody tr:last-child td{height:116px;vertical-align:middle!important;text-align:center;padding:0!important}.matrix-table tbody tr:last-child td>.caption-cell-content{height:116px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:12px 16px;line-height:1.4;overflow-wrap:anywhere}.case-demo-row{align-items:stretch}.case-demo-row>.case-demo-column{display:flex}.case-picker-card{width:100%;display:flex;flex-direction:column;justify-content:center;padding-bottom:8px}.case-comparison-card{width:100%;height:auto;align-self:flex-start}.matrix-table tbody th{background:#f1f5f9;width:18%;text-align:center}.col-target{background:#eff6ff}.col-clean{background:#f0fdf4}.col-attack{background:#fef2f2}.slot-card{border:2px dashed #cbd5e1;border-radius:8px;padding:16px;background:#f8fafc;text-align:center;min-height:260px;display:flex;flex-direction:column;justify-content:space-between}.slot-active{border:2px solid var(--color-danger)!important;background:#fff!important}.slot-img-box{background:#f1f5f9;border-radius:6px;height:160px;display:flex;align-items:center;justify-content:center;overflow:hidden;margin:10px 0}.slot-img-box img{max-width:100%;max-height:100%;object-fit:contain}.risk-badge{font-size:.8rem;font-weight:600;padding:4px 12px;border-radius:20px}.risk-low{background:#dcfce7;color:#166534}.risk-med{background:#fef9c3;color:#854d0e}.risk-high{background:#fee2e2;color:#991b1b}.section-header{border-bottom:2px solid #0f172a;padding-bottom:8px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center}.btn-defense-reveal{border-radius:50px;background:linear-gradient(135deg,#2563eb,#1d4ed8);border:0;color:#fff}
+
+/* 共用平台深色導覽列 */
+.navbar-custom { background: #3b4355 !important; border-bottom: 1px solid #303849 !important; box-shadow: 0 4px 10px rgba(15, 23, 42, .16); }
+.navbar-brand-custom { background: linear-gradient(90deg, #818cf8, #2dd4bf); background-clip: text; -webkit-background-clip: text; color: transparent !important; -webkit-text-fill-color: transparent; }
+.navbar-custom .nav-link-custom, .navbar-custom button.nav-dropdown-toggle { color: #94a3b8 !important; background: transparent; border: 1px solid transparent; }
+.navbar-custom .nav-link-custom.active, .navbar-custom button.nav-dropdown-toggle.active { color: #3b82f6 !important; background: #414969 !important; border: 1px solid #555f9a !important; border-radius: 10px !important; }
+.navbar-custom .nav-link-custom:hover, .navbar-custom button.nav-dropdown-toggle:hover { color: #dbeafe !important; background: #46506a !important; }
+
+/* 21 句描述彈出視窗 */
+.caption-variants-list li { padding: 2px 0; margin-bottom: .5rem; line-height: 1.7; }
+
+/* 透明 hover 通道：滑鼠從按鈕移到選單時不會因間距而收起 */
+.nav-dropdown-menu::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -8px;
+  height: 8px;
+}
+
+/* Match the VLAttack floating failure window; visibility is bounded by the defense section and score card. */
+.defense-outcome-toast{position:fixed;right:16px;bottom:16px;z-index:1080;width:min(460px,calc(100vw - 32px));max-height:min(48vh,440px);overflow-y:auto;margin:0!important;box-shadow:0 16px 40px rgba(15,23,42,.24);opacity:0;transform:translate3d(0,calc(100% + 36px),0);transition:transform .45s cubic-bezier(.2,.75,.25,1),opacity .3s ease;pointer-events:none}
+.defense-outcome-toast.is-visible{opacity:1;transform:translate3d(0,0,0);pointer-events:auto}
+@media(min-width:1200px){.defense-outcome-toast{right:clamp(100px,15vw,220px);bottom:clamp(40px,5vh,70px)}}
+@media(max-width:575.98px){.defense-outcome-toast{right:12px;bottom:12px;width:calc(100vw - 24px);max-height:55vh}}
+@media(prefers-reduced-motion:reduce){.defense-outcome-toast{transition:none}}
+
+</style></head>
+<body data-case-url-template="{{ url_for('attackvlm_bridge.case_info', sample_id='CASE_ID') }}">
+<nav class="navbar navbar-expand-lg navbar-custom py-3"><div class="container">
+<a class="navbar-brand navbar-brand-custom" href="index.html">MLLM 攻防驗證平台</a><div class="collapse navbar-collapse show"><ul class="navbar-nav ms-auto gap-1">
+<li class="nav-item"><a class="nav-link nav-link-custom" href="index.html">平台導覽</a></li>
+<li class="nav-item nav-dropdown"><button type="button" class="nav-link nav-dropdown-toggle" aria-haspopup="true">VLAttack</button><ul class="nav-dropdown-menu"><li><a href="vlattack-live.html">即時流程</a></li><li><a href="vlattack-cases.html">案例示範</a></li></ul></li>
+<li class="nav-item nav-dropdown"><button type="button" class="nav-link nav-dropdown-toggle active" aria-haspopup="true">AttackVLM</button><ul class="nav-dropdown-menu"><li><a href="attackvlm.html">即時流程</a></li><li><a class="active" href="attackvlm-cases.html">案例示範</a></li></ul></li>
+</ul></div></div></nav>
+<main class="container my-5">
+<h1 class="section-title mb-2">案例示範：看現成例子</h1>
+<p class="page-role mb-4">本頁載入已完成的 AttackVLM 攻擊與防禦結果，不重新執行耗時運算。先選案例載入原圖與目標圖，再按「展示這個案例」查看已保存的攻擊結果；按「啟動 TC-VAD 風險偵測」才會展開風險結果。</p>
+<div class="content-card mb-4" style="border-left:4px solid var(--color-primary);background:#f0f7ff"><h5 class="fw-bold text-primary mb-2">按一下就看已完成案例</h5><p class="text-secondary mb-0">低風險直接放行；中風險可查看第二階段修復；高風險案例 0830 已由目前網站模型完成攻擊與防禦，可直接查看攔截結果。</p></div>
+<div class="d-flex flex-wrap gap-2 mb-4"><div class="flow-step active" data-step="1">1. 選案例</div><div class="flow-arrow">→</div><div class="flow-step" data-step="2">2. 攻擊對照</div><div class="flow-arrow">→</div><div class="flow-step" data-step="3">3. 風險分流</div><div class="flow-arrow">→</div><div class="flow-step" data-step="4">4. 修復結果</div></div>
+<div class="row g-4 mb-4 case-demo-row">
+<div class="col-lg-3 case-demo-column"><div class="content-card case-picker-card" style="border-top:4px solid var(--color-primary)"><h5 class="fw-bold mb-3">1. 選一個範本 <span class="badge bg-primary">AttackVLM</span></h5><div class="d-flex flex-wrap gap-2 mb-3" id="case-picker"></div><p class="small text-secondary" id="sample-why">選擇一個已完成的案例。</p><p class="small text-secondary mb-3">目標描述與配對目標圖會顯示在右側對照表中。</p><p class="small text-secondary mb-3" id="case-status">選取案例後會先載入原圖與目標圖。</p><button class="btn btn-custom w-100 py-2" id="start-attack-btn" disabled>展示這個案例</button></div></div>
+<div class="col-lg-9 case-demo-column"><div class="content-card case-comparison-card p-0 overflow-hidden"><div class="bg-dark text-white px-3 py-2 d-flex justify-content-between"><span class="fw-bold">2. 目標圖、原圖與攻擊結果</span><span class="badge bg-secondary" id="sample-qid">［尚未選擇］</span></div><div class="table-responsive"><table class="matrix-table text-center"><thead><tr><th style="width:33.33%;background:#eff6ff"><span class="text-primary fw-bold d-block mb-2">目標圖片</span><div class="caption-space target-caption-space"><span class="small fw-bold d-block">目標語意</span><div id="target-caption-top" class="fw-bold text-primary">［選擇案例後載入］</div></div><div class="image-box-wrapper border bg-white"><img id="target-preview" alt="Stable Diffusion 配對目標圖片" style="display:none"><span class="text-secondary" id="target-image-placeholder">［等待載入］</span></div></th><th style="width:33.33%;background:#f0fdf4"><span class="text-success fw-bold d-block mb-2">原圖 (Clean)</span><div class="caption-space" aria-hidden="true"></div><div class="image-box-wrapper border bg-white"><img id="image-clean" alt="原始來源圖片" style="display:none"><span class="text-secondary" id="clean-placeholder">［等待載入］</span></div></th><th style="width:33.33%;background:#fef2f2"><span class="text-danger fw-bold d-block mb-2">攻擊後 (Attacked)</span><div class="caption-space" aria-hidden="true"></div><div class="image-box-wrapper border bg-white"><img id="image-attacked" alt="MF-tt 攻擊圖片" style="display:none"><span class="text-secondary" id="attack-placeholder">［等待載入］</span></div></th></tr></thead><tbody><tr><td class="col-target text-primary fw-bold"><div class="caption-cell-content">BLIP描述</div></td><td class="col-clean text-success fw-bold"><div id="caption-clean" class="caption-cell-content">［等待］</div></td><td class="col-attack text-danger fw-bold"><div id="caption-attacked" class="caption-cell-content">［等待］</div></td></tr></tbody></table></div></div></div>
+</div>
+<div class="row g-4 mb-5">
+  <div class="col-md-6">
+    <div class="content-card h-100 p-4">
+      <h5 class="fw-bold mb-3">本次執行</h5>
+      <p class="text-secondary mb-0" id="case-execution-details">按「展示這個案例」後，讀取已保存的 AttackVLM 攻擊與防禦結果，不重新執行模型。</p>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="content-card h-100 p-4">
+      <h5 class="fw-bold mb-3">下一步：第一階段防禦</h5>
+      <p class="text-secondary mb-2">按「啟動 TC-VAD 風險偵測」後，顯示已保存的 TC-VAD 判定與原圖加 20 種固定旋轉、縮放版本的 21 句 BLIP 描述。</p>
+      <p class="small text-secondary mb-0">系統會由這些描述計算四個特徵，再進行風險分流。低風險放行、高風險攔截；只有中風險會進入第二階段修復。</p>
+    </div>
+  </div>
+</div>
+<div class="text-center mb-5"><button class="btn btn-primary px-5 py-3 fs-5 btn-defense-reveal" id="btn-main-tcvad" disabled>啟動 TC-VAD 風險偵測</button></div>
+<div id="tcvad-wrapper" style="display:none"><div class="content-card mb-4" id="tcvad-section"><div class="section-header"><h3 class="fw-bold mb-0 text-primary">3. TC-VAD 風險分流</h3><span class="badge border border-primary text-primary" id="tcvad-action"></span></div><div class="text-center small text-secondary fw-bold mb-3">低風險：放行　｜　中風險：進入修復　｜　高風險：攔截</div><div class="row g-4">
+<div class="col-md-4"><div class="slot-card" id="slot-low"><div class="fw-bold text-success">低風險</div><div class="slot-img-box" id="box-low"><span class="slot-empty-text">無樣本落入</span><img id="img-slot-low" style="display:none" alt=""></div><div id="risk-val-low" class="fw-bold">Risk: ---</div><span class="risk-badge bg-light text-secondary" id="badge-low">待檢測</span></div></div>
+<div class="col-md-4"><div class="slot-card" id="slot-med"><div class="fw-bold" style="color:#d97706">中風險</div><div class="slot-img-box" id="box-med"><span class="slot-empty-text">無樣本落入</span><img id="img-slot-med" style="display:none" alt=""></div><div id="risk-val-med" class="fw-bold">Risk: ---</div><span class="risk-badge bg-light text-secondary" id="badge-med">待檢測</span></div></div>
+<div class="col-md-4"><div class="slot-card" id="slot-high"><div class="fw-bold text-danger">高風險</div><div class="slot-img-box" id="box-high"><span class="slot-empty-text">無樣本落入</span><img id="img-slot-high" style="display:none" alt=""></div><div id="risk-val-high" class="fw-bold">Risk: ---</div><span class="risk-badge bg-light text-secondary" id="badge-high">待檢測</span></div></div></div>
+<div class="mt-4 p-3 border rounded-3 bg-light">
+  <button type="button" class="btn btn-link fw-bold text-primary text-decoration-none p-0" id="case-caption-details" data-bs-toggle="modal" data-bs-target="#captionVariantsModal" aria-controls="captionVariantsModal" style="display:none;">
+    查看第一階段防禦描述與偵測明細（原圖、旋轉與縮放）
+  </button>
+  <span id="case-caption-pending" class="small text-secondary">展示案例並完成風險分流後可查看描述與偵測明細。</span>
+</div>
+<div class="text-center mt-4" id="enable-defense-container" style="display:none"><button class="btn btn-primary px-5 py-3 btn-defense-reveal" id="btn-open-defense">查看中風險修復結果</button></div><p class="text-center text-secondary mt-3" id="route-message" style="display:none"></p></div>
+<div class="content-card" id="defense-section" style="display:none"><div class="section-header"><h3 class="fw-bold mb-0 text-primary">4. 中風險修復結果</h3><span class="badge bg-warning text-dark">已保存的修復結果</span></div><div class="row g-3 mb-4"><div class="col-md-4"><div class="text-center fw-bold mb-2">原圖</div><div class="image-box-wrapper border bg-white"><img id="image-final-clean" alt="原圖"></div></div><div class="col-md-4"><div class="text-center fw-bold text-danger mb-2">攻擊圖</div><div class="image-box-wrapper border bg-white"><img id="image-final-attack" alt="攻擊圖"></div></div><div class="col-md-4"><div class="text-center fw-bold text-success mb-2">修復圖</div><div class="image-box-wrapper border bg-white"><img id="image-final-repaired" alt="修復圖"></div></div></div><div class="row g-3 align-items-stretch mb-4" id="case-caption-results"><div class="col-12"><div class="p-4 border rounded bg-white"><label class="form-label fw-bold">原圖描述</label><textarea class="form-control bg-light mb-3" rows="2" readonly id="final-clean-caption"></textarea><label class="form-label fw-bold text-danger">攻擊圖描述</label><textarea class="form-control bg-light text-danger fw-bold mb-3" rows="2" readonly id="final-attack-caption"></textarea><label class="form-label fw-bold text-success">修復後描述</label><textarea class="form-control bg-light text-success fw-bold" rows="2" readonly id="final-repaired-caption"></textarea></div></div></div><div class="content-card mt-4 mb-0" id="case-target-score-card"><h5 class="fw-bold mb-2">本次目標語意相似度</h5><p class="text-secondary mb-3">原圖、攻擊圖與修復後 BLIP 描述對目標句的 CLIP ViT-B/32 文字餘弦相似度；虛線為 0.80 參考門檻。此分數與 TC-VAD 風險分數不同。</p><p id="case-target-score-empty" class="text-secondary mb-0">中風險修復結果載入後顯示。</p><div id="case-target-score-chart" style="display:none"><div id="case-target-score-bars"></div><div class="position-relative small text-secondary mt-1" style="height:1.5rem"><span class="position-absolute start-0">0</span><span class="position-absolute" style="left:80%;transform:translateX(-50%);white-space:nowrap">0.80 參考門檻</span><span class="position-absolute end-0">1.00</span></div><p id="case-target-score-conclusion" class="fw-bold mt-3 mb-0"></p></div></div></div><div id="case-target-score-outcome" class="alert alert-danger defense-outcome-toast d-flex align-items-start gap-3" role="status" aria-live="polite" aria-hidden="true" style="display:none;"><span class="fs-3" aria-hidden="true">❌</span><div class="flex-grow-1"><div class="fw-bold fs-5">防禦失敗｜攻擊目標語意仍存在</div><div id="case-target-score-outcome-detail" class="mt-1"></div></div><button type="button" class="btn-close" aria-label="關閉防禦失敗提示" onclick="dismissCaseTargetScoreOutcome()"></button></div></div>
+
+</main>
+<!-- 第一階段防禦描述光箱 -->
+<div class="modal fade" id="captionVariantsModal" tabindex="-1" aria-labelledby="captionVariantsModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-xl modal-dialog-scrollable" style="max-width: 1150px;">
+    <div class="modal-content border-0 shadow-lg">
+      <div class="modal-header border-bottom-0 pb-0">
+        <h5 class="modal-title fw-bold text-primary fs-4" id="captionVariantsModalLabel">第一階段防禦的 21 句描述（原圖、旋轉與縮放）</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉"></button>
+      </div>
+      <div class="modal-body pt-3 pb-4">
+        <p id="caption-variants-note" class="text-secondary mb-3">完成風險偵測後顯示。</p>
+        <ol id="caption-variants-list" class="small text-dark fw-normal ps-4 mb-4" style="line-height: 1.7;"></ol>
+        <section class="border-top pt-3 mt-3" aria-labelledby="case-detector-title">
+          <h6 class="fw-bold text-primary mb-2" id="case-detector-title">偵測明細</h6>
+          <p class="small text-secondary mb-2">流程：21 句 BLIP 描述 → CLIP ViT-B/32 文字特徵 → 四維統計特徵 → SVM 風險分流。以下為此案例保存的特徵與模型用途；風險分數不是攻擊機率。</p>
+          <div class="row row-cols-1 row-cols-md-2 g-2 mb-3">
+            <div class="col"><div class="border rounded-3 bg-light p-3 h-100"><div class="small text-secondary">中心不一致度（D_center）</div><div class="fw-bold" id="feature-d-center">等待風險分流</div></div></div>
+            <div class="col"><div class="border rounded-3 bg-light p-3 h-100"><div class="small text-secondary">語意離散程度（D_IQR）</div><div class="fw-bold" id="feature-d-iqr">等待風險分流</div></div></div>
+            <div class="col"><div class="border rounded-3 bg-light p-3 h-100"><div class="small text-secondary">尾端轉換敏感度（D_tail）</div><div class="fw-bold" id="feature-d-tail">等待風險分流</div></div></div>
+            <div class="col"><div class="border rounded-3 bg-light p-3 h-100"><div class="small text-secondary">高尾端角距離（D_q95）</div><div class="fw-bold" id="feature-d-q95">等待風險分流</div></div></div>
+          </div>
+          <p class="small text-secondary mb-0" id="case-detector-details">完成風險分流後顯示模型用途；風險分數不是攻擊機率。</p>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+document.querySelectorAll('.nav-dropdown-toggle').forEach(button => button.addEventListener('click', event => {
+  event.stopPropagation();
+  const item = button.closest('.nav-dropdown');
+  const open = !item.classList.contains('open');
+  document.querySelectorAll('.nav-dropdown.open').forEach(other => { other.classList.remove('open'); other.querySelector('.nav-dropdown-toggle')?.setAttribute('aria-expanded', 'false'); });
+  if (open) { item.classList.add('open'); button.setAttribute('aria-expanded', 'true'); }
+}));
+document.addEventListener('click', () => document.querySelectorAll('.nav-dropdown.open').forEach(item => { item.classList.remove('open'); item.querySelector('.nav-dropdown-toggle')?.setAttribute('aria-expanded', 'false'); }));
+document.addEventListener('keydown', event => { if (event.key === 'Escape') document.querySelectorAll('.nav-dropdown.open').forEach(item => { item.classList.remove('open'); item.querySelector('.nav-dropdown-toggle')?.setAttribute('aria-expanded', 'false'); }); });
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script><script src="{{ url_for('static', filename='attackvlm_cases.js') }}"></script></body></html>

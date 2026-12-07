@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AttackVLM - MLLM 攻防驗證平台</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+<style>
+  :root { --bg-page: #f8fafc; --bg-card: #ffffff; --border-color: #e2e8f0; --text-primary: #0f172a; --text-secondary: #64748b; --color-primary: #2563eb; --color-danger: #dc2626; --color-success: #16a34a; }
+  body { background-color: var(--bg-page); color: var(--text-primary); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+  .navbar-custom { background-color: #ffffff; border-bottom: 1px solid var(--border-color); position: sticky; top: 0; z-index: 1050; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+  .navbar-brand-custom { font-weight: 700; color: var(--text-primary) !important; font-size: 1.25rem; }
+  .nav-link-custom { color: var(--text-secondary) !important; font-weight: 500; padding: 0.5rem 1rem !important; border-radius: 6px; transition: all 0.2s; }
+  .nav-link-custom.active { color: var(--color-primary) !important; font-weight: 600; background-color: #f1f5f9; }
+  .content-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 8px; padding: 24px; margin-bottom: 24px; box-shadow: 0 1px 3px 0 rgba(0,0,0,0.05); }
+  .form-control-custom { border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px 14px; font-size: 0.95rem; }
+  .btn-custom { background-color: var(--color-danger); color: #ffffff; font-weight: 600; border: none; border-radius: 6px; transition: 0.2s; }
+  .btn-custom:disabled { background-color: #94a3b8; }
+  .image-box-wrapper { background: #f8fafc; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 4px; }
+  .image-box-wrapper img, .image-box-wrapper canvas { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .custom-progress { background-color: #f1f5f9; border-radius: 4px; height: 10px; width: 100%; overflow: hidden; border: 1px solid var(--border-color); }
+  .custom-progress-bar { background-color: var(--color-danger); height: 100%; width: 0%; transition: width 0.1s ease; }
+  .slot-card { border: 2px dashed #cbd5e1; border-radius: 8px; padding: 16px; background: #f8fafc; text-align: center; height: 100%; display: flex; flex-direction: column; justify-content: space-between; transition: all 0.3s; min-height: 260px; }
+  .slot-active { border: 2px solid var(--color-danger) !important; background: #ffffff !important; box-shadow: 0 4px 10px -1px rgba(220,38,38,0.15); }
+  .slot-img-box { background: #f1f5f9; border-radius: 6px; height: 160px; display: flex; align-items: center; justify-content: center; overflow: hidden; margin: 10px 0; }
+  .slot-img-box img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .slot-empty-text { color: #94a3b8; font-size: 0.85rem; font-weight: 500; }
+  .risk-badge { font-size: 0.8rem; font-weight: 600; padding: 4px 12px; border-radius: 20px; display: inline-block; }
+  .risk-low { background: #dcfce7; color: #166534; }
+  .risk-med { background: #fef9c3; color: #854d0e; }
+  .risk-high { background: #fee2e2; color: #991b1b; }
+  .matrix-table { border-collapse: separate; border-spacing: 0; width: 100%; table-layout: fixed; }
+  .matrix-table th, .matrix-table td { vertical-align: middle; border-bottom: 1px solid var(--border-color); }
+  .matrix-table thead th { border-bottom: 2px solid #cbd5e1; padding: 12px; }
+  .matrix-table tbody th { background-color: #f1f5f9; border-right: 2px solid #cbd5e1; width: 14%; text-align: center; font-weight: 700; color: #334155; }
+  .matrix-table tbody td { padding: 12px 16px; font-size: 1rem; line-height: 1.4; overflow-wrap: anywhere; }
+  .matrix-table tbody tr:last-child { height: 116px; }
+  .matrix-table tbody tr:last-child td { height: 116px; vertical-align: middle !important; text-align: center; padding: 0 !important; }
+  .matrix-table tbody tr:last-child td > .caption-cell-content { height: 116px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; padding: 12px 16px; line-height: 1.4; overflow-wrap: anywhere; }
+  .matrix-image-frame { width: 100%; max-width: 360px; aspect-ratio: 1 / 1; }
+  .matrix-image-frame img { width: 100%; height: 100%; max-width: none; max-height: none; object-fit: contain; }
+  .matrix-target-caption { min-height: 76px; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow-wrap: anywhere; padding: 6px 8px; line-height: 1.35; }
+  .matrix-target-column { background-color: #eff6ff; }
+  .target-score-track { position: relative; height: 24px; background: #e2e8f0; border-radius: 6px; overflow: hidden; }
+  .target-score-fill { height: 100%; border-radius: 6px; }
+  .target-score-threshold { position: absolute; top: 0; bottom: 0; left: 80%; border-left: 2px dashed #0f172a; z-index: 1; }
+  .col-clean { background-color: #f0fdf4; border-right: 1px dashed #cbd5e1; }
+  .col-attack { background-color: #fef2f2; }
+  .btn-defense-reveal { border-radius: 50px; background: linear-gradient(135deg, #2563eb, #1d4ed8); border: none; color: white; box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3); transition: all 0.3s ease; }
+  .nav-dropdown { position: relative; }
+  button.nav-dropdown-toggle { background: transparent; border: 0; color: inherit; }
+  .nav-dropdown-menu {
+    display: none; position: absolute; top: calc(100% + 6px); left: 0; min-width: 168px;
+    margin: 0; padding: 6px; list-style: none; background: #ffffff; border: 1px solid #e2e8f0;
+    border-radius: 8px; box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12); z-index: 1060;
+  }
+  .nav-dropdown-menu li { list-style: none; }
+  .nav-dropdown:hover > .nav-dropdown-menu,
+  .nav-dropdown:focus-within > .nav-dropdown-menu,
+  .nav-dropdown.open > .nav-dropdown-menu { display: block; }
+  .nav-dropdown-menu::before { content: ""; position: absolute; left: 0; right: 0; top: -8px; height: 8px; }
+  .nav-dropdown-menu a { display: block; padding: 8px 12px; border-radius: 6px; color: #334155 !important; text-decoration: none; font-weight: 500; white-space: nowrap; }
+  .nav-dropdown-menu a:hover, .nav-dropdown-menu a.active { color: #2563eb !important; background: #f1f5f9; }
+  /* 與平台一致的深色導覽列 */
+  .navbar-custom { background: #3b4355 !important; border-bottom: 1px solid #303849 !important; box-shadow: 0 4px 10px rgba(15, 23, 42, .16); }
+  .navbar-brand-custom { background: linear-gradient(90deg, #818cf8, #2dd4bf); background-clip: text; -webkit-background-clip: text; color: transparent !important; -webkit-text-fill-color: transparent; }
+  .navbar-custom .nav-link-custom, .navbar-custom button.nav-dropdown-toggle { color: #94a3b8 !important; background: transparent; border: 1px solid transparent; }
+  .navbar-custom .nav-link-custom.active, .navbar-custom button.nav-dropdown-toggle.active { color: #3b82f6 !important; background: #414969 !important; border: 1px solid #555f9a !important; border-radius: 10px !important; }
+  .navbar-custom .nav-link-custom:hover, .navbar-custom button.nav-dropdown-toggle:hover { color: #dbeafe !important; background: #46506a !important; }
+
+/* Match the VLAttack floating failure window; visibility is bounded by the defense section and score card. */
+.defense-outcome-toast{position:fixed;right:16px;bottom:16px;z-index:1080;width:min(460px,calc(100vw - 32px));max-height:min(48vh,440px);overflow-y:auto;margin:0!important;box-shadow:0 16px 40px rgba(15,23,42,.24);opacity:0;transform:translate3d(0,calc(100% + 36px),0);transition:transform .45s cubic-bezier(.2,.75,.25,1),opacity .3s ease;pointer-events:none}
+.defense-outcome-toast.is-visible{opacity:1;transform:translate3d(0,0,0);pointer-events:auto}
+@media(min-width:1200px){.defense-outcome-toast{right:clamp(100px,15vw,220px);bottom:clamp(40px,5vh,70px)}}
+@media(max-width:575.98px){.defense-outcome-toast{right:12px;bottom:12px;width:calc(100vw - 24px);max-height:55vh}}
+@media(prefers-reduced-motion:reduce){.defense-outcome-toast{transition:none}}
+
+</style>
+</head>
+<body data-attack-url="{{ url_for('attackvlm_bridge.attack') }}" data-defend-url="{{ url_for('attackvlm_bridge.defend_job') }}" data-case-url-template="{{ url_for('attackvlm_bridge.case_info', sample_id='CASE_ID') }}">
+
+<nav class="navbar navbar-expand-lg navbar-custom py-3">
+  <div class="container">
+    <a class="navbar-brand navbar-brand-custom" href="index.html">MLLM 攻防驗證平台</a>
+    <div class="collapse navbar-collapse show" id="navbarNav">
+      <ul class="navbar-nav ms-auto gap-1">
+        <li class="nav-item"><a class="nav-link nav-link-custom" href="index.html">平台導覽</a></li>
+        <li class="nav-item nav-dropdown">
+          <button type="button" class="nav-link nav-link-custom nav-dropdown-toggle" aria-haspopup="true">VLAttack</button>
+          <ul class="nav-dropdown-menu">
+            <li><a href="vlattack-live.html">即時流程</a></li>
+            <li><a href="vlattack-cases.html">案例示範</a></li>
+            
+          </ul>
+        </li>
+        <li class="nav-item nav-dropdown">
+          <button type="button" class="nav-link nav-link-custom nav-dropdown-toggle active" aria-haspopup="true" aria-expanded="false">AttackVLM</button>
+          <ul class="nav-dropdown-menu">
+            <li><a class="active" href="/attackvlm">即時流程</a></li>
+            <li><a href="/attackvlm-cases">案例示範</a></li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div class="container my-5">
+  <div class="row mb-4">
+    <div class="col-12">
+      <h1 class="section-title mb-2">AttackVLM：目標式影像描述攻擊與防禦</h1>
+      <p class="text-secondary mb-4">以 BLIP 執行 MF-ii、MF-tt，再用固定轉換偵測分流與雙邊濾波修復。畫面顯示本次實際輸出。</p>
+      <div class="content-card mb-0 shadow-sm" style="border-left: 4px solid var(--color-danger); background-color: #fef2f2; padding: 24px;">
+        <h5 class="fw-bold text-danger mb-3" style="font-size: 1.15rem;">攻擊與防禦設定</h5>
+        <p class="mb-0 text-secondary" style="line-height: 1.7; font-size: 0.95rem;">
+          MF-ii 使用 BLIP 的影像特徵梯度，讓來源圖的特徵靠近目標圖；MF-tt 再依目標文字進行查詢式調整。防禦對原圖與 20 張固定旋轉、縮放版本產生描述，以 CLIP 文字特徵和 SVM 分流。只有 Medium 輸入雙邊濾波。網頁不更改正式參數。
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-4 align-items-stretch">
+    <div class="col-lg-3 d-flex flex-column gap-3">
+      <div class="content-card mb-0 shadow-sm" style="padding: 20px; border-radius: 12px; background: linear-gradient(145deg, #ffffff, #fef2f2); border: 1px solid #fca5a5; border-top: 4px solid var(--color-danger);">
+        <h6 class="fw-bold text-danger mb-3 d-flex align-items-center">
+          [步驟 1] 選擇正式配對案例
+        </h6>
+        <div class="mb-3">
+          <label class="form-label fw-bold small text-secondary" for="case-id-input">案例 ID（0001–1000）</label>
+          <div class="input-group">
+            <input type="number" min="1" max="1000" step="1" value="1" class="form-control" id="case-id-input" onchange="loadFormalCase()">
+            <button type="button" class="btn btn-outline-danger" onclick="loadFormalCase()">載入案例</button>
+          </div>
+        </div>
+        <small id="case-status" class="d-block text-secondary">正在讀取正式配對資料…</small>
+      </div>
+
+      <!-- 步驟 2 -->
+      <div class="content-card mb-0 shadow-sm d-flex flex-column" style="padding: 20px; border-radius: 12px; border-top: 4px solid #64748b;">
+        <h6 class="fw-bold text-dark mb-3 d-flex align-items-center">[步驟 2] 核對來源圖片</h6>
+        <div class="d-flex gap-3 align-items-center mb-4 p-2 bg-light rounded border">
+          <img id="original-img" class="rounded shadow-sm" style="display:none; width: 55px; height: 55px; object-fit: cover; border: 2px solid var(--color-danger);" alt="來源圖片預覽">
+          <div class="flex-grow-1">
+            <span class="form-label fw-bold small text-secondary mb-1">原始來源圖片 (Source Image)</span>
+            <small class="d-block text-secondary">依案例 ID 從正式 COCO1000 清單自動載入</small>
+          </div>
+        </div>
+        
+        <div class="mb-4 bg-light p-3 rounded border border-warning">
+            <small class="text-warning fw-bold d-block mb-2">⚠️ 已鎖定正式實驗參數</small>
+            <small class="text-secondary d-block" style="font-size: 0.85rem; line-height: 1.5;">
+                &epsilon; = 8 | &alpha; = 1<br>
+                MF-ii Steps = 100 | MF-tt Steps = 8<br>
+                MF-tt Query = 100 | Subquery = 50 | Sigma = 8
+            </small>
+        </div>
+        
+        <div class="mt-auto">
+          <div class="d-flex justify-content-between mb-1" style="font-size: 0.75rem;"><span id="opt-status" class="text-secondary fw-bold">等待啟動...</span><span id="opt-percent" class="text-danger fw-bold">—</span></div>
+          <div class="custom-progress mb-3"><div class="custom-progress-bar" id="opt-progress-bar"></div></div>
+          <button class="btn btn-custom w-100 py-2 fs-6 shadow-sm" id="start-attack-btn" onclick="startFormalAttack()" disabled>⚡ 執行正式語意攻擊</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 步驟 3: 對照矩陣 -->
+    <div class="col-lg-9">
+      <div class="content-card p-0 overflow-hidden mb-0 shadow-sm h-100 d-flex flex-column">
+        <div class="bg-dark text-white px-3 py-2 d-flex justify-content-between align-items-center">
+          <span class="fw-bold fs-6">[步驟 3] 目標圖、原圖與攻擊結果</span>
+          
+        </div>
+        <div class="table-responsive flex-grow-1 bg-white">
+          <table class="matrix-table text-center h-100" style="margin-bottom: 0;">
+            <thead style="background-color: #f8fafc;">
+              <tr>
+                <th style="width: 33.333%; background-color: #eff6ff;">
+                  <span class="d-block mb-1 text-primary fw-bold fs-6">目標圖片</span>
+                  <div class="matrix-target-caption text-primary fw-bold">
+                    <span class="small">目標語意</span>
+                    <span id="matrix-target-caption">［載入案例後顯示］</span>
+                  </div>
+                  <div class="image-box-wrapper matrix-image-frame mx-auto border bg-white shadow-sm p-1">
+                    <img id="matrix-target-img" alt="Stable Diffusion 配對目標圖片" style="display:none;">
+                  </div>
+                </th>
+                <th style="width: 33.333%; background-color: #f0fdf4;">
+                  <span class="d-block mb-1 text-success fw-bold fs-6">原圖 (Clean)</span>
+                  <div class="matrix-target-caption" aria-hidden="true"></div>
+                  <div class="image-box-wrapper matrix-image-frame mx-auto border bg-white shadow-sm p-1">
+                    <img id="matrix-clean-img" alt="來源圖片" style="display:none;">
+                  </div>
+                </th>
+                <th style="width: 33.333%; background-color: #fef2f2;">
+                  <span class="d-block mb-1 text-danger fw-bold fs-6">對抗樣本 (Attacked)</span>
+                  <div class="matrix-target-caption" aria-hidden="true"></div>
+                  <div class="image-box-wrapper matrix-image-frame mx-auto border bg-white shadow-sm p-1 position-relative" style="border-color: #ef4444 !important;" id="adv-img-container">
+                    <span id="attack-placeholder" class="text-secondary fw-bold position-absolute" style="top: 50%; left: 50%; transform: translate(-50%, -50%);">［等待生成］</span>
+                    <img id="real-adv-img" alt="MF-tt 攻擊圖片" style="display:none;">
+                  </div>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="matrix-target-column text-primary fw-bold"><div class="caption-cell-content">BLIP 描述</div></td>
+                <td class="col-clean text-success fw-bold"><div id="clean-blip" class="caption-cell-content">［等待推論］</div></td>
+                <td class="col-attack text-danger fw-bold"><div id="inf-blip" class="caption-cell-content">［等待優化］</div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 執行狀態與下一步說明 -->
+  <div class="row g-4 mb-5">
+    <div class="col-md-6">
+      <div class="content-card h-100 p-4">
+        <h5 class="fw-bold mb-3">本次執行</h5>
+        <p class="text-secondary mb-0" id="attack-details">選擇正式案例 ID 後執行。</p>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="content-card h-100 p-4">
+        <h5 class="fw-bold mb-3">下一步：第一階段防禦</h5>
+        <p class="text-secondary mb-2">按「啟動 TC-VAD 風險偵測」後，系統會顯示本次的風險判定，以及原圖與旋轉／縮放版本的 BLIP 描述。</p>
+        <p class="small text-secondary mb-0">系統會依描述計算四項特徵並進行風險分流。低風險放行、高風險攔截；只有中風險會進入第二階段修復。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 防禦區 -->
+  <div class="row mb-5" id="enable-tcvad-container">
+    <div class="col-12 d-flex justify-content-center">
+      <button class="btn btn-primary px-5 py-3 fs-5 fw-bold btn-defense-reveal" id="btn-main-tcvad" onclick="triggerTCVADPipeline()" disabled>啟動 TC-VAD 風險偵測</button>
+    </div>
+  </div>
+
+  <div id="tcvad-wrapper" style="display: none;">
+    <div class="content-card mb-5" id="tcvad-section">
+      <div class="section-header">
+        <h3 class="fw-bold mb-0 text-primary">4. 固定轉換偵測風險分流</h3>
+        <span class="badge bg-light text-primary border border-primary px-3 py-1">自動落入對應分流</span>
+      </div>
+      <div class="row g-4 justify-content-center">
+        <div class="col-md-4">
+          <div class="slot-card" id="slot-low"><div class="fw-bold text-success">🟢 低風險</div><div class="slot-img-box" id="box-low"><span class="slot-empty-text">無樣本</span></div><div><div class="fw-bold mb-1" id="risk-val-low">Risk: ---</div><span class="risk-badge bg-light text-secondary" id="badge-low">待檢測</span></div></div>
+        </div>
+        <div class="col-md-4">
+          <div class="slot-card" id="slot-med"><div class="fw-bold text-warning" style="color: #d97706 !important;">🟡 有風險</div><div class="slot-img-box" id="box-med"><span class="slot-empty-text">無樣本</span></div><div><div class="fw-bold mb-1" id="risk-val-med">Risk: ---</div><span class="risk-badge bg-light text-secondary" id="badge-med">待檢測</span></div></div>
+        </div>
+        <div class="col-md-4">
+          <div class="slot-card" id="slot-high"><div class="fw-bold text-danger">🔴 高風險</div><div class="slot-img-box" id="box-high"><span class="slot-empty-text">無樣本</span></div><div><div class="fw-bold mb-1" id="risk-val-high">Risk: ---</div><span class="risk-badge bg-light text-secondary" id="badge-high">待檢測</span></div></div>
+        </div>
+      </div>
+
+      <!-- 第一階段 BLIP 描述與偵測特徵光箱 -->
+      <div class="mt-4 p-3 border rounded-3 bg-light">
+        <button type="button" class="btn btn-link fw-bold text-primary text-decoration-none p-0" id="attack-caption-details" data-bs-toggle="modal" data-bs-target="#attackCaptionModal" style="display:none;">
+          查看第一階段防禦描述與偵測明細（原圖、旋轉與縮放）
+        </button>
+        <span id="attack-caption-pending" class="small text-secondary">完成風險偵測後可查看描述與偵測明細。</span>
+      </div>
+    </div>
+
+    <div class="row mb-5 mt-4" id="enable-defense-container" style="display: none;">
+      <div class="col-12 d-flex justify-content-center">
+        <button class="btn btn-primary px-5 py-3 fs-5 fw-bold btn-defense-reveal" onclick="openDefenseSection()">查看處置結果</button>
+      </div>
+    </div>
+
+    <div class="content-card" id="defense-section" style="display: none;">
+      <div class="section-header align-items-center">
+        <h3 class="fw-bold mb-0 text-primary">5. 防禦處置結果</h3>
+        <span class="badge bg-secondary" id="defense-action-badge">處置結果</span>
+      </div>
+      <div class="row justify-content-center g-4 mb-4">
+        <div class="col-md-6">
+          <div class="slot-card slot-active">
+            <div class="fw-bold mb-2 text-dark">分流處置結果</div>
+            <div class="slot-img-box" style="height: 180px;" id="box-defense"><span class="slot-empty-text">無修復圖片</span></div>
+            <small class="fw-bold" id="defense-status-msg"></small>
+          </div>
+        </div>
+      </div>
+      <div class="row g-3 align-items-stretch mt-2" id="attack-caption-results">
+        <div class="col-12">
+          <div class="d-flex h-100 border border-2 border-light rounded-3 overflow-hidden shadow-sm">
+            <div class="d-flex align-items-center justify-content-center" style="background-color:#f1f5f9;border-right:2px solid #cbd5e1;width:14%;min-width:80px"><span class="badge bg-dark px-3 py-2 fs-6">BLIP</span></div>
+            <div class="p-4 flex-grow-1 bg-white">
+              <div class="mb-4"><label class="form-label fw-bold text-dark mb-1">來源圖 BLIP 描述：</label><textarea class="form-control bg-light text-secondary" rows="2" readonly id="txt-clean">［等待後端回傳］</textarea></div>
+              <div class="mb-4"><label class="form-label fw-bold text-danger mb-1">攻擊圖 BLIP 描述（偵測時的 base）：</label><textarea class="form-control bg-light text-danger fw-bold" rows="2" readonly id="txt-attack">［等待後端回傳］</textarea></div>
+              <div class="mb-0"><label class="form-label fw-bold text-primary mb-1">系統最終輸出 (Final Caption):</label><textarea class="form-control bg-light text-primary fw-bold" rows="2" readonly id="txt-final-caption">［等待後端回傳］</textarea></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="content-card mt-4 mb-0" id="target-score-card">
+        <h5 class="fw-bold mb-2">本次目標語意相似度</h5>
+        <p class="text-secondary mb-3">BLIP 描述與目標句的 CLIP ViT-B/32 文字餘弦相似度；虛線是攻擊達標門檻 0.80。此分數與 TC-VAD 風險分數不同，單張不計算 ASR。</p>
+        <p id="target-score-empty" class="text-secondary mb-0">完成攻擊與防禦推論後顯示真實分數。</p>
+        <div id="target-score-chart" style="display:none;">
+          <div id="target-score-bars"></div>
+          <div class="position-relative small text-secondary mt-1" style="height: 1.5rem;">
+            <span class="position-absolute start-0">0</span>
+            <span class="position-absolute" style="left: 80%; transform: translateX(-50%); white-space: nowrap;">0.80 達標門檻</span>
+            <span class="position-absolute end-0">1.00</span>
+          </div>
+          <p id="target-score-conclusion" class="fw-bold mt-3 mb-0"></p>
+        </div>
+      </div>
+      <div id="target-score-outcome" class="alert alert-danger defense-outcome-toast d-flex align-items-start gap-3" role="status" aria-live="polite" aria-hidden="true" style="display:none;">
+        <span class="fs-3" aria-hidden="true">❌</span><div class="flex-grow-1"><div class="fw-bold fs-5">防禦失敗｜攻擊目標語意仍存在</div><div id="target-score-outcome-detail" class="mt-1"></div></div>
+        <button type="button" class="btn-close" aria-label="關閉防禦失敗提示" onclick="dismissTargetScoreOutcome()"></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 第一階段 BLIP 描述與四項偵測特徵光箱 -->
+<div class="modal fade" id="attackCaptionModal" tabindex="-1" aria-labelledby="attackCaptionModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-xl modal-dialog-scrollable" style="max-width:1150px">
+    <div class="modal-content border-0 shadow-lg">
+      <div class="modal-header bg-dark text-white">
+        <h5 class="modal-title fw-bold" id="attackCaptionModalLabel">第一階段防禦：BLIP 描述與四項特徵</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="關閉"></button>
+      </div>
+      <div class="modal-body p-4">
+        <p id="attack-caption-note" class="text-secondary mb-3">完成風險偵測後顯示實際回傳的描述。</p>
+        <ol id="attack-caption-list" class="small text-dark fw-normal ps-4 mb-4" style="line-height:1.7"></ol>
+        <section class="border-top pt-3" aria-labelledby="detector-modal-title">
+          <h6 class="fw-bold text-primary mb-2" id="detector-modal-title">偵測明細</h6>
+          <p class="small text-secondary mb-3">BLIP 描述轉為 CLIP ViT-B/32 文字特徵，再計算四項統計特徵並由 SVM 進行風險分流。風險分數不是攻擊成功機率。</p>
+          <div class="row row-cols-1 row-cols-md-2 g-2 mb-3">
+            <div class="col"><div class="border rounded-3 bg-light p-3 h-100"><div class="small text-secondary">中心不一致度（D_center）</div><div class="fw-bold" id="feature-d-center">等待風險偵測</div></div></div>
+            <div class="col"><div class="border rounded-3 bg-light p-3 h-100"><div class="small text-secondary">語意離散程度（D_IQR）</div><div class="fw-bold" id="feature-d-iqr">等待風險偵測</div></div></div>
+            <div class="col"><div class="border rounded-3 bg-light p-3 h-100"><div class="small text-secondary">尾端轉換敏感度（D_tail）</div><div class="fw-bold" id="feature-d-tail">等待風險偵測</div></div></div>
+            <div class="col"><div class="border rounded-3 bg-light p-3 h-100"><div class="small text-secondary">高尾端角距離（D_q95）</div><div class="fw-bold" id="feature-d-q95">等待風險偵測</div></div></div>
+          </div>
+          <p class="small text-secondary mb-0" id="detector-details">完成風險偵測後顯示模型用途；風險分數不是攻擊成功機率。</p>
+        </section>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">關閉</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.querySelectorAll('.nav-dropdown-toggle').forEach(button => {
+  button.addEventListener('click', event => {
+    event.stopPropagation();
+    const item = button.closest('.nav-dropdown');
+    const shouldOpen = !item.classList.contains('open');
+    document.querySelectorAll('.nav-dropdown.open').forEach(openItem => {
+      openItem.classList.remove('open');
+      openItem.querySelector('.nav-dropdown-toggle')?.setAttribute('aria-expanded', 'false');
+    });
+    if (shouldOpen) {
+      item.classList.add('open');
+      button.setAttribute('aria-expanded', 'true');
+    }
+  });
+});
+document.addEventListener('click', () => {
+  document.querySelectorAll('.nav-dropdown.open').forEach(item => {
+    item.classList.remove('open');
+    item.querySelector('.nav-dropdown-toggle')?.setAttribute('aria-expanded', 'false');
+  });
+});
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+  document.querySelectorAll('.nav-dropdown.open').forEach(item => {
+    item.classList.remove('open');
+    item.querySelector('.nav-dropdown-toggle')?.setAttribute('aria-expanded', 'false');
+  });
+});
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='attackvlm_client.js') }}"></script>
+</body>
+</html>
