@@ -48,4 +48,4 @@ python scripts/verify_sss_calibration.py
 python scripts/verify_sd14_targets.py
 ```
 
-套件匯入、GPU 可見及已保存資料的 CPU 驗算都成功後，仍須用實際權重與圖片執行單張 BLIP 攻擊／防禦，並另測 GIT／ViT-GPT2 的正式影像流程。第三方 BLIP、CLIP、GIT、ViT-GPT2、SD v1.4 權重不在此快照；SD v1.4 原始生成器還需要其上游 `ldm` 程式碼。這份 `pip freeze` 沒有每個下載 wheel 的 SHA-256，也沒有新環境安裝日誌，**目前不能宣稱是一份已驗收的可重現鎖檔**。安裝指令失敗時應記錄錯誤並修正候選配方，不應覆寫保存的原環境快照。
+原實驗環境已另以各一組 GIT／ViT-GPT2 自然情境圖片完成描述、CLIP 特徵、部署分流的 GPU 小樣本測試，並以四情境各 1,000 組**已保存描述**完成 CLIP 特徵與部署分流的精確核對，詳見 [GPU_SMOKE_AUDIT.md](../GPU_SMOKE_AUDIT.md)。這不代替**全新 GPU 環境**的安裝、BLIP 單張攻擊／防禦與三模型全資料圖片級測試。第三方 BLIP、CLIP、GIT、ViT-GPT2、SD v1.4 權重不在此快照；SD v1.4 原始生成器還需要其上游 `ldm` 程式碼。這份 `pip freeze` 沒有每個下載 wheel 的 SHA-256，也沒有新環境安裝日誌，**目前不能宣稱是一份已驗收的可重現鎖檔**。安裝指令失敗時應記錄錯誤並修正候選配方，不應覆寫保存的原環境快照。

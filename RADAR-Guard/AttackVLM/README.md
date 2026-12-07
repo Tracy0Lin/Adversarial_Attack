@@ -10,6 +10,7 @@
 - [MODELS.md](MODELS.md)：SVM 評估模型、部署模型及外部預訓練權重的區別。
 - [REPORT_SOURCES.md](REPORT_SOURCES.md)：報告數字對應的正式結果、情境名稱與 CPU 驗算指令。
 - [REPRODUCTION_STATUS.md](REPRODUCTION_STATUS.md)：目前可重建範圍，以及從頭重跑仍缺少的程式與驗收。
+- [GPU_SMOKE_AUDIT.md](GPU_SMOKE_AUDIT.md)：原主機各一組圖片的描述重跑，以及四情境共 8,000 筆已保存描述的 CLIP 特徵與部署分流核對結果及限制。
 - [environment/README.md](environment/README.md)：原 GPU 實驗環境的完整套件快照、候選安裝指令與新環境驗收邊界。
 - [SSS_SOURCES.md](SSS_SOURCES.md)：找回的 BLIP 十二組濾波、五折選參、第二階段與 CIDEr 原始程式、已保存的校準結果及仍待驗收的環節。
 - [SD14_SOURCES.md](SD14_SOURCES.md)：正式 1,000 張目標圖的生成程式、prompt、seed、執行紀錄與配對雜湊。
@@ -21,13 +22,16 @@
 | `runtime/blip/` | BLIP 單張攻擊、防禦與分類器匯出工具；包含正式參考特徵及原腳本。 |
 | `scripts_original/` | BLIP、ViT-GPT2、GIT 的正式來源腳本快照；找回的 SSS 程式雜湊見 `sss_recovered_sources_sha256.json`。 |
 | `scripts_original/formal_runs/` | GIT／ViT-GPT2 正式輸出中保存的攻擊、描述、特徵與評估腳本；原樣快照，不能直接當作可攜入口。 |
-| `scripts/generate_cross_model_captions.py` | 新整理的 GIT／ViT-GPT2 21 句描述入口；輸入、輸出路徑由參數指定，待 GPU 實測。 |
-| `scripts/extract_cross_model_features.py` | 從上述 JSON 擷取 CLIP ViT-B/32 四維角距特徵，支援純 CPU 的描述資料檢查；待 GPU 與正式結果比對。 |
+| `scripts/generate_cross_model_captions.py` | 新整理的 GIT／ViT-GPT2 21 句描述入口；輸入、輸出路徑由參數指定，各一組已在原主機 GPU 與舊描述逐句比對。 |
+| `scripts/extract_cross_model_features.py` | 從上述 JSON 擷取 CLIP ViT-B/32 四維角距特徵；原主機四情境各 2,000 筆正式已保存描述的重編碼結果與正式特徵逐值相同。 |
 | `scripts/score_cross_model_batch.py` | 將四維特徵交給同模型、同情境的已驗證部署 SVM 批次分流；輸出不等於五折評估或修復成效。 |
+| `scripts/audits/four_scenario_reencode_audit_20261207.py` | 原 GPU 主機四情境重編碼稽核腳本快照；需要原主機的正式描述檔與暫存入口路徑。 |
 | `models/blip/` | 自然、壓力情境各五個五折模型及一個另行訓練的部署模型。 |
 | `models/git/`、`models/vitgpt2/` | 各情境五折評估模型，以及自然、壓力情境各一個全資料部署 SVM。 |
 | `scripts/train_deployment_svm.py`、`scripts/score_detector_features.py` | GIT／ViT-GPT2 部署 SVM 匯出及四維特徵計分工具。 |
 | `results/` | BLIP、GIT、ViT-GPT2 的正式特徵、清單與主要結果。 |
+
+GIT／ViT-GPT2 自然及壓力情境的四份**已保存描述**已在原 GPU 主機上各重算 2,000 筆特徵；與正式特徵、部署風險及分流相比，四組均為零差異。詳見 [GPU_SMOKE_AUDIT.md](GPU_SMOKE_AUDIT.md)；這項核對沒有從全部圖片重新產生描述。
 | `data/` | 正常圖、攻擊圖、來源圖與目標圖的 ZIP，以及 ZIP SHA-256。 |
 
 此交付保留了原實驗腳本及結果；部分原始 JSON 和 GIT／ViT-GPT2 正式腳本含當時遠端主機的絕對路徑。移到別台電腦重跑時須按 [MU.md](MU.md) 調整路徑和依賴。第三方 BLIP、CLIP、GIT、ViT-GPT2 預訓練大模型權重不在此目錄；交付的模型參數是本專題訓練的 SVM。報告中的五折數值只對應五折評估模型，不代表另行訓練的部署模型成效。

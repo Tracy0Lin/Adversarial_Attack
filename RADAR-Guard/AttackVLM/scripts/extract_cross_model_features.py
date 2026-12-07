@@ -20,12 +20,24 @@ GROUP_NAMES = {
     "features_rotation": ORDER[:11],
     "features_resize": ["base"] + TRANSFORMS[10:],
 }
+LEGACY_MODEL_NAMES = {
+    "git": {"git_large_coco", "GIT-large-COCO"},
+    "vitgpt2": {"vitgpt2", "ViT-GPT2"},
+}
 
 
 def read_captions(path, model, count):
     payload = json.loads(path.read_text(encoding="utf-8"))
     model_name = MODELS[model][2]
-    if payload.get("caption_model", {}).get("name") != model_name:
+    caption_model = payload.get("caption_model")
+    if isinstance(caption_model, dict):
+        declared_model = caption_model.get("name")
+    elif isinstance(caption_model, str):
+        declared_model = caption_model
+    else:
+        declared_model = None
+    if declared_model not in LEGACY_MODEL_NAMES[model] or (
+            isinstance(caption_model, dict) and declared_model != model_name):
         raise ValueError("Caption model does not match --model")
     summary = payload.get("summary", {})
     for key, value in {"num_image_ids": count, "num_records": 2 * count,

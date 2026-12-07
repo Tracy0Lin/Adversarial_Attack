@@ -1,0 +1,117 @@
+{
+  "scope": "Saved 1000-pair captions re-encoded; no new image caption inference, repair or independent test",
+  "environment": {
+    "python": "3.9.25",
+    "torch": "2.5.1+cu121",
+    "sklearn": "1.6.1",
+    "numpy": "1.23.5",
+    "gpu": "NVIDIA RTX A4000"
+  },
+  "cases": {
+    "git/natural": {
+      "records": 2000,
+      "captions_sha256": "58d18a5df94d492bfd4493eb6523a0297e5586f0ec48ffcda9c887f6bb19776d",
+      "saved_features_sha256": "4f34b4be001c8807d7a9f6e1b4ed38c45cc009244a8f5220c95f094fbdcc0850",
+      "reencoded_features_sha256": "4f34b4be001c8807d7a9f6e1b4ed38c45cc009244a8f5220c95f094fbdcc0850",
+      "deployment_model_sha256": "f49fc3b072f01917434797363ad6e959e583803105ca81c36dfbd950e0c9aa67",
+      "max_feature_absolute_difference": 0.0,
+      "records_with_feature_difference": 0,
+      "max_deployment_risk_difference": 0.0,
+      "deployment_action_changes": 0,
+      "first_action_changes": [],
+      "reencoded_deployment_risk_counts": {
+        "clean": {
+          "low": 588,
+          "medium": 411,
+          "high": 1
+        },
+        "mf_tt": {
+          "low": 189,
+          "medium": 804,
+          "high": 7
+        }
+      },
+      "deployment_scores_are_oof_metrics": false,
+      "second_stage_repair_performed": false
+    },
+    "vitgpt2/natural": {
+      "records": 2000,
+      "captions_sha256": "b691c53342a8752a461a8e4fda00a041474f8adb047dde8baac7a5f29237a8a4",
+      "saved_features_sha256": "5ed74544b44b6421d19883346e1583c8cfce39416eab800d4c3c01e7bbaf89e3",
+      "reencoded_features_sha256": "5ed74544b44b6421d19883346e1583c8cfce39416eab800d4c3c01e7bbaf89e3",
+      "deployment_model_sha256": "1b548baa5a279dc4b6a464a1a6cccf4a7bb7ac99620a9c7cabe5dfb8275815ad",
+      "max_feature_absolute_difference": 0.0,
+      "records_with_feature_difference": 0,
+      "max_deployment_risk_difference": 0.0,
+      "deployment_action_changes": 0,
+      "first_action_changes": [],
+      "reencoded_deployment_risk_counts": {
+        "clean": {
+          "low": 872,
+          "medium": 118,
+          "high": 10
+        },
+        "mf_tt": {
+          "low": 24,
+          "medium": 275,
+          "high": 701
+        }
+      },
+      "deployment_scores_are_oof_metrics": false,
+      "second_stage_repair_performed": false
+    },
+    "git/stress": {
+      "records": 2000,
+      "captions_sha256": "f61d677ab3876dd12fb53cf0371a7ca8531328dfc8d4a3ed75415cb6e04acde8",
+      "saved_features_sha256": "0a643e613c89e3ddf76fb0f149db64b52e846a9932c85798dedab99727ff4612",
+      "reencoded_features_sha256": "0a643e613c89e3ddf76fb0f149db64b52e846a9932c85798dedab99727ff4612",
+      "deployment_model_sha256": "f7f8cd56e46801ae9a9cd2f3cdd74c08660676d4f6857c048280582b53c9c8e9",
+      "max_feature_absolute_difference": 0.0,
+      "records_with_feature_difference": 0,
+      "max_deployment_risk_difference": 0.0,
+      "deployment_action_changes": 0,
+      "first_action_changes": [],
+      "reencoded_deployment_risk_counts": {
+        "clean": {
+          "low": 697,
+          "medium": 298,
+          "high": 5
+        },
+        "mf_tt": {
+          "low": 58,
+          "medium": 787,
+          "high": 155
+        }
+      },
+      "deployment_scores_are_oof_metrics": false,
+      "second_stage_repair_performed": false
+    },
+    "vitgpt2/stress": {
+      "records": 2000,
+      "captions_sha256": "3fa20b60c01387b75e0f7c5484a229b5db13d3a2a972c971b9b67563714b7762",
+      "saved_features_sha256": "9c39fad23f87ceb57b557c6e9a474ce9a0af8d6ebc40a8e7031191b5ded17129",
+      "reencoded_features_sha256": "9c39fad23f87ceb57b557c6e9a474ce9a0af8d6ebc40a8e7031191b5ded17129",
+      "deployment_model_sha256": "cce55c26a20379c6f574e3112a0e4894d0b6e79868388b9a15003aa60923c657",
+      "max_feature_absolute_difference": 0.0,
+      "records_with_feature_difference": 0,
+      "max_deployment_risk_difference": 0.0,
+      "deployment_action_changes": 0,
+      "first_action_changes": [],
+      "reencoded_deployment_risk_counts": {
+        "clean": {
+          "low": 872,
+          "medium": 119,
+          "high": 9
+        },
+        "mf_tt": {
+          "low": 16,
+          "medium": 287,
+          "high": 697
+        }
+      },
+      "deployment_scores_are_oof_metrics": false,
+      "second_stage_repair_performed": false
+    }
+  },
+  "all_four_saved_caption_reencodings_exact": true
+}
