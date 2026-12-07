@@ -780,27 +780,26 @@ function renderDefenseOutcome(data) {
     panel.classList.add('alert-warning');
     icon.textContent = '⚠️';
     title.textContent = '無法判定防禦成敗';
-    defendLabel.className = 'form-label fw-bold text-warning';
     detail.textContent = '原圖、攻擊圖或 σ=0.8 去噪後答案資料不完整。';
   } else if (!attackChanged) {
     panel.classList.add('alert-secondary');
     icon.textContent = 'ℹ️';
     title.textContent = '本次攻擊未改變模型答案';
-    defendLabel.className = 'form-label fw-bold text-secondary';
     detail.textContent = `原圖答案與攻擊後答案皆為「${data.original_answer}」，因此不能將這次結果算作防禦成功。`;
   } else if (defended === clean) {
     panel.classList.add('alert-success');
     icon.textContent = '✅';
     title.textContent = '防禦成功｜答案已恢復';
-    defendLabel.className = 'form-label fw-bold text-success';
     detail.textContent = `攻擊使答案由「${data.original_answer}」變成「${data.adversarial_answer}」；σ=0.8 去噪後回到「${data.kept_answer}」。`;
   } else {
     panel.classList.add('alert-danger');
     icon.textContent = '❌';
     title.textContent = '防禦失敗｜攻擊仍未修復';
-    defendLabel.className = 'form-label fw-bold text-danger';
     detail.textContent = `原圖答案是「${data.original_answer}」，攻擊後變成「${data.adversarial_answer}」；σ=0.8 去噪後仍是「${data.kept_answer}」，沒有恢復原答案。`;
   }
+
+  // Keep the 防禦之後 heading green; the result window communicates success or failure.
+  defendLabel.className = 'form-label fw-bold text-success';
 
   const probeSummary = probe
     ? `攻擊後答案「${data.adversarial_answer || '—'}」→ 探針輸出「${probe}」。${probeInterpretation(data)}`
