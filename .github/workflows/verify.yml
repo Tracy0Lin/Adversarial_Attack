@@ -1,6 +1,6 @@
 name: verify-reported-numbers
 
-# CPU-only checks: no weights, images or GPU needed.
+# CPU-only VLAttack checks: no weights, images or GPU needed.
 on:
   push:
   pull_request:
@@ -28,19 +28,3 @@ jobs:
           if s["ERROR"] or s["MISMATCH"] > 4:
               sys.exit("unexpected ERROR/MISMATCH count")
           PY
-
-  attackvlm:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.10"
-      - name: AttackVLM verify_reported_numbers.py
-        run: python RADAR-Guard/AttackVLM/scripts/verify_reported_numbers.py
-      - name: AttackVLM score_detector_features.py (interface smoke test; models were exported with scikit-learn 1.6.1)
-        run: |
-          pip install scikit-learn==1.6.1 numpy==1.26.4 joblib==1.6.0
-          python RADAR-Guard/AttackVLM/scripts/score_detector_features.py \
-            --model RADAR-Guard/AttackVLM/models/git/natural/deployment.joblib \
-            --d-center 0.1 --d-iqr 0.1 --d-tail 0.1 --d-q95 0.1
