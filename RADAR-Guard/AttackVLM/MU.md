@@ -71,7 +71,7 @@ $PY scripts/generate_cross_model_captions.py --model git \
   --output-root /tmp/git_natural_new --count 1000 --inspect-only
 ```
 
-ViT-GPT2 改用 `--model vitgpt2`、`extracted/vitgpt2/` 下的對應資料夾及另一個輸出根目錄。檢查模式不載入模型或寫入輸出。新入口採用舊腳本的 224×224、10 種旋轉、10 種縮放與四束確定性描述設定，依圖片 ID 儲存 42 句描述；GIT 與 ViT-GPT2 各一組在原主機 GPU 與舊程式及正式描述比對 42／42 相同，詳見 [GPU_SMOKE_AUDIT.md](GPU_SMOKE_AUDIT.md)。其餘圖片及完整修復流程仍待驗收，不能只憑單組入口宣稱全流程已可重現。
+ViT-GPT2 改用 `--model vitgpt2`、`extracted/vitgpt2/` 下的對應資料夾及另一個輸出根目錄。檢查模式不載入模型或寫入輸出。新入口採用舊腳本的 224×224、10 種旋轉、10 種縮放與四束確定性描述設定，依圖片 ID 儲存 42 句描述；GIT 與 ViT-GPT2 自然情境各一組在原主機 GPU 與舊程式及正式描述比對 42／42 相同，壓力情境各一組則先核對 ZIP 圖片 SHA-256，再與正式保存描述比對 42／42 相同，詳見 [GPU_SMOKE_AUDIT.md](GPU_SMOKE_AUDIT.md)。其餘圖片及完整修復流程仍待驗收，不能只憑單組入口宣稱全流程已可重現。
 
 描述生成後，使用另一個可攜入口讀取合併 JSON，以 CLIP ViT-B/32 編碼文字並計算與原實驗同形狀的 `features_all`、`features_rotation`、`features_resize`。先以 `--inspect-only` 驗證 2,000 筆紀錄、1,000 組配對和 21 句順序，此模式不載入 GPU 套件或寫檔：
 

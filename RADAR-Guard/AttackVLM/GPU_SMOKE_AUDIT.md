@@ -1,6 +1,6 @@
 # GIT／ViT-GPT2 GPU 驗收紀錄（2026-12-07）
 
-本頁分別記錄原實驗主機上 `0001` 一組自然情境 Clean／MF-tt 圖片的完整新舊入口重跑，以及四種情境各 1,000 組**已保存描述**的 CLIP 重編碼與部署分流核對。執行者在終端機逐步執行並回傳輸出；測試輸出暫存於 `/home/couser/AttackVLM_gpu_smoke/`。四情境重編碼沒有重新對全部圖片產生描述，也沒有執行第二階段修復。
+本頁分別記錄原實驗主機上 GIT、ViT-GPT2 各一組自然情境及壓力情境 Clean／MF-tt 圖片的描述重跑，以及四種情境各 1,000 組**已保存描述**的 CLIP 重編碼與部署分流核對。執行者在終端機逐步執行並回傳輸出；測試輸出暫存於 `/home/couser/AttackVLM_gpu_smoke/`。四情境重編碼沒有重新對全部圖片產生描述，也沒有執行第二階段修復。
 
 ## 環境與輸入
 
@@ -27,6 +27,17 @@ GIT 新特徵程式用同一份描述與 CLIP 權重連續重跑兩次，兩筆�
 
 新批次計分入口在原 Python 環境讀取 GIT 與 ViT-GPT2 的正式自然情境部署 joblib，分別輸出兩筆，風險值和單筆 `integration.detector.score_features` 一致；輸出明記 `report_oof_metrics_apply=false` 與 `second_stage_repair_performed=false`。由於腳本為測試暫放在 `/home/couser/AttackVLM_gpu_smoke/`，執行時以 `PYTHONPATH` 指向交付目錄的 `runtime/blip`；放在正式 `AttackVLM/scripts/` 目錄時不需此設定。
 
+## 壓力情境單組圖片描述核對
+
+[stress_image_caption_smoke_20261207.py](scripts/audits/stress_image_caption_smoke_20261207.py) 在原主機先從 GIT／ViT-GPT2 各自的正式資料 ZIP 取壓力情境第一組 Clean／MF-tt 圖片，逐張以 SHA-256 核對原始正式描述紀錄中的 `source_path` 圖片；兩模型都通過後才呼叫同一個 `scripts/generate_cross_model_captions.py` 入口。兩組圖片各重算 21 + 21 句，逐句對照原主機已保存的正式壓力情境描述：
+
+| 模型 | 新描述對正式保存描述 | 不同句數 |
+| --- | ---: | ---: |
+| GIT-large-COCO／壓力 | 42／42 相同 | 0 |
+| ViT-GPT2／壓力 | 42／42 相同 | 0 |
+
+原主機回報 `ATTACKVLM_STRESS_IMAGE_CAPTIONS_EXACT`；逐模型影像 SHA-256、正式描述檔 SHA-256、輸出描述檔 SHA-256 及逐句差異數保存於 `results/stress_image_caption_smoke_audit_20261207.json`。稽核腳本的預設路徑指向原主機及 `/home/couser/AttackVLM_gpu_smoke/`，可用參數指定其他位置。這是各模型**一組圖片**對保存描述的核對；未在壓力情境重新執行舊版描述生成器，也未重跑全部 1,000 組圖片。
+
 ## 四情境已保存描述重編碼
 
 原主機使用 [four_scenario_reencode_audit_20261207.py](scripts/audits/four_scenario_reencode_audit_20261207.py)，先核對四份正式描述、正式特徵、部署 SVM 及既有重編碼輸出的來源與形狀，再以同一個 `scripts/extract_cross_model_features.py` 和 CLIP ViT-B/32 權重補算 GIT／ViT-GPT2 壓力情境；自然情境的兩份完整重編碼已存在並經重新核對。該稽核腳本保留原主機固定路徑，需要原主機正式描述與 `/home/couser/AttackVLM_gpu_smoke/` 中的新入口，並非全新主機的免設定入口。每組各有 1,000 組配對、2,000 筆 Clean／MF-tt 紀錄。逐筆比對 `features_all`、`features_rotation`、`features_resize` 每組四項特徵，並用**相同的全資料部署 SVM**分別為舊、新特徵計算風險及分流。
@@ -42,4 +53,4 @@ GIT 新特徵程式用同一份描述與 CLIP 權重連續重跑兩次，兩筆�
 
 ## 尚待驗收
 
-圖片級重新產生描述目前仍只完成每模型 **1 組自然情境配對**；四情境驗收使用了正式**已保存描述**，因此其餘圖片和壓力情境的全量描述推論、圖片級完整五折 OOF 重播、Medium 圖片的第二階段修復、純攻擊結果彙整及全新 GPU 環境的安裝與端到端測試均尚未完成。部署模型使用全部訓練資料；本頁的分流核對不是獨立測試成績，也不能取代報告中的五折指標。
+圖片級重新產生描述目前完成每模型各 **1 組自然、1 組壓力情境配對**；其餘每情境 999 組圖片的描述推論、圖片級完整五折 OOF 重播、Medium 圖片的第二階段修復、純攻擊結果彙整及全新 GPU 環境的安裝與端到端測試均尚未完成。四情境完整特徵驗收使用了正式**已保存描述**。部署模型使用全部訓練資料；本頁的分流核對不是獨立測試成績，也不能取代報告中的五折指標。

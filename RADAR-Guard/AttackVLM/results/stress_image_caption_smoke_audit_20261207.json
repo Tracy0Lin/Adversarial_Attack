@@ -1,0 +1,48 @@
+{
+  "scope": "One fresh stress image pair per model; no full-image or repair audit",
+  "cases": {
+    "git": {
+      "scenario": "stress",
+      "image_id": "0001",
+      "reference_caption_file": "/workspace/projects/couser/AttackVLM_Official_Reproduction/formal_tests/attackvlm_three_scenarios_v1/git_large_coco/experiment2_stress/tcvad/stage1/captions/git_large_coco_21captions_1000pairs.json",
+      "reference_caption_sha256": "f61d677ab3876dd12fb53cf0371a7ca8531328dfc8d4a3ed75415cb6e04acde8",
+      "generated_caption_file": "/home/couser/AttackVLM_gpu_smoke/stress_image_smoke_20261207/output/git/captions/git_large_coco_21captions_1pairs.json",
+      "generated_caption_sha256": "ce27df13521681d5fa89d9606fec320c11a72b21267b9c9d213e190c85146841",
+      "source_images": {
+        "clean": {
+          "member": "stress/clean/class0/0001.png",
+          "source_sha256": "beb2d38c3cb093e1798ce81ec4ad32103a7668e21d3ce68c625186ceea9bdcda"
+        },
+        "mf_tt": {
+          "member": "stress/attack/class0/0001.png",
+          "source_sha256": "616c7824ba8fb67086c14cb3e68cf81de2d80d0c365fc413de1467f33f77d697"
+        }
+      },
+      "captions_compared": 42,
+      "mismatch_count": 0,
+      "first_mismatches": []
+    },
+    "vitgpt2": {
+      "scenario": "stress",
+      "image_id": "0001",
+      "reference_caption_file": "/workspace/projects/couser/AttackVLM_Official_Reproduction/formal_tests/attackvlm_three_scenarios_v1/vitgpt2/experiment2_stress/tcvad/stage1/captions/vitgpt2_21captions_experiment2_1000pairs.json",
+      "reference_caption_sha256": "3fa20b60c01387b75e0f7c5484a229b5db13d3a2a972c971b9b67563714b7762",
+      "generated_caption_file": "/home/couser/AttackVLM_gpu_smoke/stress_image_smoke_20261207/output/vitgpt2/captions/vitgpt2_21captions_1pairs.json",
+      "generated_caption_sha256": "d9f2eab843de429a536a1a01d6a72773fc4ae6495348d62584677bec47fadf86",
+      "source_images": {
+        "clean": {
+          "member": "stress/clean/class0/0001.png",
+          "source_sha256": "e73e19846283ec6f583783b6e9a1c545ecd571426c9094227ffa3f9b5f7f4039"
+        },
+        "mf_tt": {
+          "member": "stress/attack/class0/0001.png",
+          "source_sha256": "57490e5e41622d72268441106786db1835dc2fb325af0c9c27aa1f36884aae5b"
+        }
+      },
+      "captions_compared": 42,
+      "mismatch_count": 0,
+      "first_mismatches": []
+    }
+  },
+  "both_stress_pairs_exact": true
+}
