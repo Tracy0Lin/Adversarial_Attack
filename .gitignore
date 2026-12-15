@@ -15,3 +15,8 @@ uploads/
 RADAR-Guard/Web/.env
 RADAR-Guard/Web/attackvlm_results/
 RADAR-Guard/Web/static/results/
+
+# Jupyter autosaves and editor backups (archive/legacy_backups is tracked on purpose)
+.ipynb_checkpoints/
+*.bak
+*.bak_*
