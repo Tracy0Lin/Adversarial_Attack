@@ -34,7 +34,7 @@ RADAR-Guard 是畢業專題的成果 repo。專題以兩條攻擊線檢驗視覺
 | 以 CPU 驗算報告數字 | 可以 | 兩條攻擊線各有驗算腳本，不需要 GPU、權重或圖片。見「快速開始 A」 |
 | VLAttack 單獨網頁 | 部分 | 程式、SVM 與 7 個展示案例齊全，需自行下載 BLIP 權重；尚無乾淨環境的安裝紀錄 |
 | AttackVLM 單張攻擊與防禦 | 部分 | 只有 BLIP 的命令列工具，需要 GPU 與 LAVIS 環境；GIT、ViT-GPT2 只有四維特徵層級的計分 |
-| 報告第五章的整合平台 | 部分 | 網站程式已在 `RADAR-Guard/Web/`，但啟動腳本仍指向實驗主機路徑，也沒有 `.env.example`，尚未在別台機器驗收 |
+| 報告第五章的整合平台 | 部分 | 網站程式已在 `RADAR-Guard/Web/`，固定主機路徑已改由 `.env` 設定；尚未在別台機器驗收 |
 | 從頭重跑全部實驗 | 不可以 | 缺少的程式與資料見「已知問題」 |
 
 ## 環境
@@ -132,7 +132,7 @@ repo 放在很深的資料夾時（完整路徑超過 260 字元），Windows �
 - **VLAttack 五折模型與每折測試 ID**：當時沒有存檔。分折方式為 `GroupKFold(n_splits=5)`、依 `photo_id` 分組、不洗牌，搭配 RBF SVC（C=1、`class_weight=balanced`），結果是確定性的，目前尚未重新訓練。repo 內只有 3 個 `.joblib`。
 - **Stable Diffusion 目標影像生成程式**：未找到產生 AttackVLM 目標圖的程式、prompt 與 seed，無法重建一模一樣的目標圖。
 - **AttackVLM 十二組濾波選參、三種情境與消融的啟動與彙整腳本**：只保留正式輸出與部分腳本。
-- **整合版網站的可攜性**：`RADAR-Guard/Web/` 已進 repo，但 `start_app.sh`、`app.py` 與 `vlattack_engine.py` 仍寫死實驗主機的 `/workspace/...` 與個人電腦路徑，且沒有 `.env.example`。這部分是羅翊瑄的項目（A2、B1），VLAttack 分支內的同名檔案已改為環境變數，網站內的複本尚未同步。
+- **整合版網站的可攜性**：`RADAR-Guard/Web/` 的啟動腳本與即時引擎已改用部署環境變數，設定範本見 [Web/.env.example](RADAR-Guard/Web/.env.example)，操作方式見 [Web README](RADAR-Guard/Web/README.md)。各主機仍須建立自己的 `.env` 並設定模型、資料與 Python 路徑；乾淨環境安裝與跨機器端到端驗收尚未完成。
 
 ### 非原檔的腳本
 
@@ -148,4 +148,4 @@ VLAttack 有 8 支腳本在原電腦找不到原檔，另有 1 支為事後還�
 
 ## 授權與使用條款
 
-【待補】`THIRD_PARTY_LICENSES.md`（C1）。在此之前請注意：COCO 影像版權歸原作者，BLIP、CLIP、Florence-2、GIT、ViT-GPT2、Stable Diffusion 與 VQAv2 各有授權與使用條款，使用前請查閱官方頁面。
+[第三方授權與資料集條款](THIRD_PARTY_LICENSES.md) 列出本專題使用的程式、模型與資料集來源。公開 repo 或轉散布權重、圖片前，請先閱讀各上游頁面的完整條款；COCO 圖片版權仍屬原作者，Stable Diffusion v1.4 也有使用限制。

@@ -1,0 +1,17 @@
+# Python and macOS-generated files
+__pycache__/
+*.py[cod]
+.DS_Store
+
+# Partial downloads and local assets
+*.part
+external_assets/
+uploads/
+
+# Private deployment configuration and local web outputs
+.env
+.env.*
+!.env.example
+RADAR-Guard/Web/.env
+RADAR-Guard/Web/attackvlm_results/
+RADAR-Guard/Web/static/results/

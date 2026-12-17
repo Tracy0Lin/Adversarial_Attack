@@ -53,20 +53,9 @@ def _cleverhans_parent(root: Path) -> Path | None:
 def _root_candidates() -> list[Path]:
     env = os.environ.get("VLATTACK_ROOT")
     beside_site = Path(__file__).resolve().parent
-    candidates = []
+    candidates = [beside_site.parent / "VLAttack", beside_site / "VLAttack", beside_site]
     if env:
-        candidates.append(Path(env))
-    candidates.extend(
-        [
-            Path("/workspace/Web/VLAttack"),
-            beside_site / "VLAttack",
-            beside_site,
-            Path("/workspace/Web"),
-            Path("/workspace/projects/couser/VLAttack"),
-            Path(r"C:\Users\tracy\github\VLAttack"),
-            Path(r"C:\Users\tracy_aboikg6\OneDrive\Desktop\program\VLAttack_zip"),
-        ]
-    )
+        candidates.insert(0, Path(env).expanduser())
     unique = []
     for candidate in candidates:
         if candidate not in unique:
@@ -86,31 +75,26 @@ def _vlattack_root() -> Path:
     return candidates[0]
 
 
-def _locate(relative: tuple[str, ...], extras: list[Path] | None = None) -> Path:
-    paths = [root.joinpath(*relative) for root in _root_candidates()]
-    paths.extend(extras or [])
-    return _first_existing(paths)
+def _asset_path(variable: str, relative: tuple[str, ...]) -> Path:
+    configured = os.environ.get(variable)
+    if configured:
+        return Path(configured).expanduser().resolve()
+    candidates = [root.joinpath(*relative) for root in _root_candidates()]
+    if relative[:2] == ("BLIP_attack", "checkpoints"):
+        checkpoint_dir = os.environ.get("VLATTACK_CHECKPOINTS_DIR")
+        if checkpoint_dir:
+            candidates.insert(0, Path(checkpoint_dir).expanduser() / relative[-1])
+    return _first_existing(candidates)
 
 
 # The three BLIP checkpoints wget saves into VLAttack/BLIP_attack/checkpoints.
-PRETRAIN_WEIGHTS = _locate(
-    ("BLIP_attack", "checkpoints", "model_base_14M.pth"),
-    [Path(r"C:\Users\tracy_aboikg6\OneDrive\Desktop\program\VLAttack_Data\models\model_base.pth")],
-)
-VQA_WEIGHTS = _locate(
-    ("BLIP_attack", "checkpoints", "model_vqa.pth"),
-    [Path(r"C:\Users\tracy_aboikg6\OneDrive\Desktop\program\VLAttack_Data\models\model_vqa.pth")],
-)
-CAPTION_WEIGHTS = _locate(("BLIP_attack", "checkpoints", "model_base_caption_capfilt_large.pth"))
-ANSWER_LIST = _locate(
-    ("BLIP_attack", "annotation", "answer_list.json"),
-    [Path(r"C:\Users\tracy_aboikg6\OneDrive\Desktop\program\VLAttack_Data\annotation\answer_list.json")],
-)
-STAGE1_CSV = _locate(
+PRETRAIN_WEIGHTS = _asset_path("VLATTACK_PRETRAIN_WEIGHTS", ("BLIP_attack", "checkpoints", "model_base_14M.pth"))
+VQA_WEIGHTS = _asset_path("VLATTACK_VQA_WEIGHTS", ("BLIP_attack", "checkpoints", "model_vqa.pth"))
+CAPTION_WEIGHTS = _asset_path("VLATTACK_CAPTION_WEIGHTS", ("BLIP_attack", "checkpoints", "model_base_caption_capfilt_large.pth"))
+ANSWER_LIST = _asset_path("VLATTACK_ANSWER_LIST", ("BLIP_attack", "annotation", "answer_list.json"))
+STAGE1_CSV = _asset_path(
+    "VLATTACK_STAGE1_CSV",
     ("BLIP_attack", "output", "VQA", "exp1_mixed1000", "tcvad_stage1_4_academic_dataset.csv"),
-    [
-        Path(r"C:\Users\tracy\github\VLAttack_final\BLIP_attack\output\VQA\exp1_mixed1000\tcvad_stage1_4_academic_dataset.csv"),
-    ],
 )
 if PRETRAIN_WEIGHTS.is_file():
     BLIP_ROOT = PRETRAIN_WEIGHTS.parent.parent
@@ -125,13 +109,14 @@ def _code_blip_root() -> Path:
         base = root / "BLIP_attack"
         if (base / "models" / "blip_vqa.py").is_file() and (base / "configs" / "bert_config.json").is_file():
             return base
-    found = _locate(("BLIP_attack", "models", "blip_vqa.py"))
-    if found.is_file():
-        return found.parent.parent
+    for root in _root_candidates():
+        found = root / "BLIP_attack" / "models" / "blip_vqa.py"
+        if found.is_file():
+            return found.parent.parent
     return BLIP_ROOT
 
 
-_EVAL_SCRIPT = _locate(("BLIP_attack", "output", "VQA", "steps100_alpha0.002", "evaluate_best_stage1_new.py"))
+_EVAL_SCRIPT = _first_existing([root / "BLIP_attack" / "output" / "VQA" / "steps100_alpha0.002" / "evaluate_best_stage1_new.py" for root in _root_candidates()])
 EXPERIMENT_DIR = _EVAL_SCRIPT.parent if _EVAL_SCRIPT.is_file() else BLIP_ROOT / "output" / "VQA" / "steps100_alpha0.002"
 CODE_BLIP_ROOT = _code_blip_root()
 def _find_cleverhans_parent() -> Path | None:
@@ -150,7 +135,7 @@ def _use_local_cleverhans() -> None:
             "找不到實驗用的 cleverhans.torch。"
             f"已找過 {VLATTACK_ROOT / 'cleverhans' / 'torch'} 和 "
             f"{VLATTACK_ROOT / 'cleverhans' / 'cleverhans' / 'torch'}。"
-            "VLATTACK_ROOT 請指到 /workspace/Web/VLAttack"
+            "請將 VLATTACK_ROOT 設為含有 cleverhans/ 與 BLIP_attack/ 的 VLAttack 根目錄"
         )
     root = str(parent)
     sys.path[:] = [item for item in sys.path if item not in {root, str(VLATTACK_ROOT / "cleverhans"), str(CLEVERHANS_ROOT)}]
@@ -399,7 +384,7 @@ def _require_cuda() -> torch.device:
     if not torch.cuda.is_available():
         raise RuntimeError(
             "這個 Python 沒有 CUDA。"
-            "遠端請讓網站呼叫 /workspace/projects/couser/environments/attackvlm/bin/python。"
+            "請設定 VLATTACK_GPU_PYTHON，指向可使用 CUDA 的 Python，或在目前環境安裝相容的 PyTorch/CUDA。"
         )
     torch.backends.cuda.matmul.allow_tf32 = True
     torch.backends.cudnn.allow_tf32 = True

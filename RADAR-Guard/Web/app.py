@@ -64,24 +64,24 @@ def attackvlm_cases():
 
 
 ROOT = Path(__file__).resolve().parent
-GPU_PYTHON = "/workspace/projects/couser/environments/attackvlm/bin/python"
 
 
 def _gpu_python() -> str | None:
     """Use the remote CUDA env when this website Python has no torch."""
-    explicit = os.environ.get("VLATTACK_PYTHON", "").strip()
+    explicit = (os.environ.get("VLATTACK_GPU_PYTHON") or
+                os.environ.get("VLATTACK_PYTHON", "")).strip()
     if explicit.lower() in {"0", "local", "inprocess"}:
         return None
     if explicit:
         return explicit
-    if os.name == "nt" or not os.path.isfile(GPU_PYTHON):
+    if os.name == "nt":
         return None
     try:
         import torch
         if torch.cuda.is_available():
             return None
     except Exception:
-        return GPU_PYTHON
+        return None
     return None
 
 

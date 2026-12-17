@@ -3,13 +3,14 @@ from __future__ import annotations
 
 import csv
 import json
+import os
 import shutil
 from pathlib import Path
 
-VLATTACK_ROOT = Path(r"C:\Users\tracy_aboikg6\OneDrive\Desktop\program\VLAttack_zip")
+WEB_ROOT = Path(__file__).resolve().parents[1]
+VLATTACK_ROOT = Path(os.environ.get("VLATTACK_ROOT", str(WEB_ROOT.parent / "VLAttack"))).expanduser().resolve()
 EXP = VLATTACK_ROOT / "BLIP_attack" / "output" / "VQA" / "exp1_mixed1000"
 SOURCE_RUN = VLATTACK_ROOT / "BLIP_attack" / "output" / "VQA" / "steps100_alpha0.002_run1000"
-WEB_ROOT = Path(__file__).resolve().parents[1]
 OUT_STATIC = WEB_ROOT / "static" / "vlattack_demo"
 OUT_DATA = WEB_ROOT / "data" / "vlattack_demo"
 

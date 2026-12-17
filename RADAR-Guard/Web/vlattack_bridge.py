@@ -1,8 +1,7 @@
 """VLAttack sample API bridge with per-sample TC-VAD details.
 
-Place this file as /workspace/Web/vlattack_bridge.py. It keeps the existing
-catalog API shape and enriches each sample with that sample's own saved CSV row.
-It never substitutes captions from another sample.
+Keeps the existing catalog API shape and enriches each sample with that sample's
+own saved CSV row. It never substitutes captions from another sample.
 """
 from __future__ import annotations
 
