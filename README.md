@@ -86,6 +86,42 @@ VLAttack 驗證結果（2026-12-17）：406 項中 401 項相符、2 項不一�
 
 repo 放在很深的資料夾時（完整路徑超過 260 字元），Windows 上 Python 會讀不到部分檔案。請放在較短的路徑，或開啟 Windows 長路徑支援。
 
+#### A-1. 用 `environment.yaml` 建立環境（Linux／Windows，B3）
+
+`RADAR-Guard/VLAttack/environment.yaml` 原本是 Linux 上 `conda env export` 的結果，裡面有 Linux 專用的建置字串（如 `=h06a4308_0`）與 `libgcc-ng`、`libstdcxx-ng`、`ncurses` 等套件，在 Windows 上會出現 `PackagesNotFoundError`。現已改成跨平台版本：拿掉建置字串與 Linux 專用套件，只有 Linux 能裝的 `nvidia-*`、`triton` 加上 `sys_platform == "linux"`；PyPI 沒有 Windows wheel 的 `tensorboard-data-server` 改由 conda-forge 安裝；`tensorflow-io-gcs-filesystem` 在 Windows 改用 0.31.0；`fasttext` 改用有 wheel 的 `fasttext-wheel` 0.9.2（同一版本）。
+
+```bash
+git clone https://github.com/Tracy0Lin/Adversarial_Attack.git
+cd Adversarial_Attack
+conda env create -f RADAR-Guard/VLAttack/environment.yaml
+conda activate VLAttack
+```
+
+Windows 請在 Anaconda Prompt 執行相同指令，並把 repo 放在較短的路徑。
+
+這個環境是 Python 3.8、scikit-learn 1.3.0，與當初的實驗環境相同，但**不是**驗算報告數字用的環境：直接在這個環境跑 `verify_reported_numbers.py`，載入 `.joblib` 時會因 sklearn 版本不同而出現 1 項 ERROR（結果 385 PASS、2 不一致、3 略過、1 錯誤）。驗算請用下面的環境。
+
+#### A-2. 驗算環境（Python 3.10，scikit-learn 1.6.1）
+
+```bash
+conda create -n radar_verify python=3.10 -y
+conda activate radar_verify
+pip install scikit-learn==1.6.1 numpy==1.24.4 pandas==2.3.3 joblib==1.6.0
+python RADAR-Guard/VLAttack/重算工具/reproduction_audit/verify_reported_numbers.py
+```
+
+**注意 numpy 版本：** 驗算腳本用 `GroupKFold(n_splits=5)` 依照片分折，同大小的照片群組之間的順序由 `numpy.argsort` 的預設排序決定。numpy 1.25 起這個排序的平手順序改變，分折結果就不同。numpy 1.24.4（或 1.24.3）得到 **406 項中 401 項相符、2 項不一致、3 項略過**；numpy 1.25.0 與 1.26.4 得到 337 項相符、66 項不一致。CI 目前固定 `numpy==1.26.4`，所以 2026-12-17 的三次 CI 都失敗。
+
+乾淨安裝測試（2026-12-17，Linux x86_64，全新 clone，conda 26.9.4）：
+
+| 環境 | 結果 |
+| --- | --- |
+| `conda env create -f RADAR-Guard/VLAttack/environment.yaml`（Python 3.8.20、sklearn 1.3.0） | 安裝成功；驗算 385 PASS、2 不一致、3 略過、1 錯誤（sklearn 版本不同） |
+| Python 3.10、scikit-learn 1.6.1、numpy 1.26.4、pandas 2.3.3、joblib 1.6.0（與 CI 相同） | 337 PASS、66 不一致、3 略過 |
+| Python 3.10、scikit-learn 1.6.1、numpy 1.24.4、pandas 2.3.3、joblib 1.6.0 | **401 PASS、2 不一致、3 略過、0 錯誤** |
+
+2 項不一致是已知的 BLIP 預設 θ 計分表 `fooled_before` 旗標問題。Windows 上的安裝尚未實測：`conda create --dry-run --platform win-64` 可以解出 conda 套件，pip 區段在 Windows 條件下的 61 個套件都能下載到 Windows 可用的 wheel 或純 Python 原始碼，但仍需在 Windows 或 `windows-latest` CI 上實際安裝確認。
+
 ### B. 啟動 VLAttack 網頁
 
 需要 GPU 與 BLIP 權重。操作步驟見 [系統操作手冊](RADAR-Guard/VLAttack/文件/系統操作手冊.md)。主要環境變數：
