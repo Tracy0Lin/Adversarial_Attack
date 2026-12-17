@@ -32,7 +32,7 @@ RADAR-Guard 是畢業專題的成果 repo。專題以兩條攻擊線檢驗視覺
 | 目標 | 狀態 | 說明 |
 | --- | --- | --- |
 | 以 CPU 驗算報告數字 | 可以 | 兩條攻擊線各有驗算腳本，不需要 GPU、權重或圖片。見「快速開始 A」 |
-| VLAttack 單獨網頁 | 部分 | 程式、SVM 與 7 個展示案例齊全，需自行下載 BLIP 權重；尚無乾淨環境的安裝紀錄 |
+| VLAttack 單獨網頁 | 部分 | 程式、SVM 與 7 個展示案例齊全，需自行下載 BLIP 權重；`requirements.txt` 已在 Linux 全新 Python 3.10 環境安裝成功（見「A-3」），網頁本身的 GPU 推論尚未在乾淨機器驗收 |
 | AttackVLM 單張攻擊與防禦 | 部分 | 只有 BLIP 的命令列工具，需要 GPU 與 LAVIS 環境；GIT、ViT-GPT2 只有四維特徵層級的計分 |
 | 報告第五章的整合平台 | 部分 | 網站程式已在 `RADAR-Guard/Web/`，固定主機路徑已改由 `.env` 設定；尚未在別台機器驗收 |
 | 從頭重跑全部實驗 | 不可以 | 缺少的程式與資料見「已知問題」 |
@@ -120,7 +120,30 @@ python RADAR-Guard/VLAttack/重算工具/reproduction_audit/verify_reported_numb
 | Python 3.10、scikit-learn 1.6.1、numpy 1.26.4、pandas 2.3.3、joblib 1.6.0（與 CI 相同） | 337 PASS、66 不一致、3 略過 |
 | Python 3.10、scikit-learn 1.6.1、numpy 1.24.4、pandas 2.3.3、joblib 1.6.0 | **401 PASS、2 不一致、3 略過、0 錯誤** |
 
-2 項不一致是已知的 BLIP 預設 θ 計分表 `fooled_before` 旗標問題。Windows 上的安裝尚未實測：`conda create --dry-run --platform win-64` 可以解出 conda 套件，pip 區段在 Windows 條件下的 61 個套件都能下載到 Windows 可用的 wheel 或純 Python 原始碼，但仍需在 Windows 或 `windows-latest` CI 上實際安裝確認。
+2 項不一致是已知的 BLIP 預設 θ 計分表 `fooled_before` 旗標問題。Windows 實測（2026-12-18）：GitHub Actions `windows-latest`（windows-2025-vs2026，conda 26.10.0）以 `conda env create -f RADAR-Guard/VLAttack/environment.yaml` 從零安裝成功，job 共 4 分 39 秒：[verify-windows-env run 50142667829](https://github.com/Tracy0Lin/Adversarial_Attack/actions/runs/50142667829)。安裝後 Python 3.8.20，`numpy` 1.24.4、`pandas` 2.0.3、`sklearn` 1.3.0、`torch` 2.4.1+cpu、`transformers` 4.15.0、`timm` 0.4.12、`fasttext`、`tensorflow` 2.11.0、`cv2` 4.8.0、`PIL` 10.0.0 都能匯入，平台為 `Windows-10-10.0.26100-SP0`。`pip check` 只回報「cmake 3.27.2 is not supported on this platform」，不影響安裝。這個 workflow 目前只在測試分支 `b3-windows-ci-test`，尚未合併到 `main`。
+
+#### A-3. VLAttack 網頁環境：`requirements.txt` 乾淨安裝（B3）
+
+```bash
+git clone https://github.com/Tracy0Lin/Adversarial_Attack.git
+cd Adversarial_Attack
+python3.10 -m venv .venv_vlattack_web
+. .venv_vlattack_web/bin/activate          # Windows：.venv_vlattack_web\Scripts\activate
+pip install -r RADAR-Guard/VLAttack/requirements.txt
+```
+
+`requirements.txt` 內含 `clip @ git+https://github.com/openai/CLIP.git@...`，安裝時需要 Git 與網路。
+
+乾淨安裝測試（2026-12-18，Linux x86_64，全新 Python 3.10.22 venv、pip 26.3.1）：安裝成功（exit 0）。匯入檢查 `torch` 2.2.2+cu121、`torchvision` 0.17.2+cu121、`sklearn` 1.6.1、`numpy` 1.26.4、`pandas` 2.3.3、`flask` 3.1.3、`transformers` 4.26.1、`timm` 0.4.12、`cv2` 4.5.5、`PIL` 10.4.0、`clip`、`lpips`、`joblib` 1.6.0、`scipy` 1.15.3 全部成功。`pip check` 只回報「decord 0.6.0 is not supported on this platform」，VLAttack 網頁程式沒有用到 decord。這台機器沒有 GPU，`torch.cuda.is_available()` 為 False，所以只驗證了安裝與匯入，沒有跑網頁推論。Windows 上的 `requirements.txt` 安裝尚未實測。
+
+#### CUDA 版本（只列 repo 檔案或實際安裝紀錄中寫明的）
+
+| 環境 | 檔案寫的內容 | 實際安裝紀錄 |
+| --- | --- | --- |
+| VLAttack 網頁與推論 | `requirements.txt` 寫 `torch==2.2.2`、`torchvision==0.17.2`，沒有寫 CUDA 版本或 `--index-url`；網站的 `系統/1_系統完整程式/poetry.lock` 列出 `nvidia-*-cu12` 12.1 套件 | Linux 全新安裝得到 `torch 2.2.2+cu121`（`torch.version.cuda` 為 12.1），並帶入 `nvidia-cuda-runtime-cu12==12.1.105` 等 cu12 套件。Windows 版 PyPI wheel 是否相同未驗證 |
+| VLAttack 實驗（conda） | `environment.yaml` 列出 `nvidia-cuda-runtime-cu11==11.7.99` 等 cu11 套件，但沒有列 torch；`tensorflow-cpu==2.11.0` 是 CPU 版 | Linux 安裝時 fairscale、timm 會帶入 torch，得到 `torch 2.0.1+cu117`；Windows `windows-latest` 安裝得到 `torch 2.4.1+cpu`（該 runner 沒有 GPU） |
+| VLAttack 實驗（pip） | `requirements_experiment.txt` 寫 `torch==1.13.1`、`torchvision==0.14.1`，沒有寫 CUDA 版本 | 未安裝測試 |
+| VLAttack 攻擊 GPU 環境 `vlattack_gpu` | `實驗/程式/1_攻擊與資料建立/requirements-gpu.txt` 註明 torch 要另外從 `https://download.pytorch.org/whl/cu128` 安裝；實驗紀錄（如 `實驗/資料/BLIP/舊流程/steps100_alpha0.002_run1000/EXPERIMENT_REPORT.md`）寫 RTX 5060、PyTorch 2.11.0+cu128 | — |
 
 ### B. 啟動 VLAttack 網頁
 
@@ -131,7 +154,7 @@ python RADAR-Guard/VLAttack/重算工具/reproduction_audit/verify_reported_numb
 | `VLATTACK_ROOT` | 含 `BLIP_attack` 與 `cleverhans` 的資料夾 |
 | `VLATTACK_CHECKPOINTS_DIR` | 三個 BLIP `.pth` 所在資料夾 |
 
-網頁入口為 `RADAR-Guard/VLAttack/系統/1_系統完整程式/app.py`（port 5005）。命令列版為同資料夾的 `radar_guard_cli.py`。【待補】在乾淨機器上的安裝紀錄。
+網頁入口為 `RADAR-Guard/VLAttack/系統/1_系統完整程式/app.py`（port 5005）。命令列版為同資料夾的 `radar_guard_cli.py`。`requirements.txt` 的 Linux 乾淨安裝紀錄見「A-3」。
 
 ### C. AttackVLM 單張攻擊與防禦（BLIP）
 
@@ -147,7 +170,7 @@ python RADAR-Guard/VLAttack/重算工具/reproduction_audit/verify_reported_numb
 
 ## 報告數字對照
 
-報告表號與表題的逐一對應【待報告負責人補】。報告內容對應的資料檔與計算腳本：
+VLAttack 相關的報告表號（依 2026-11-30 修改的報告稿《RADAR-Guard 完整修訂版》）：表 4.15 三種情境防禦結果、表 4.17 自然情境、表 4.19 平衡式測試、表 4.22 壓力測試、表 4.24 平衡式測試階段消融；逐表對照見 [VLAttack/REPORT_SOURCES.md](RADAR-Guard/VLAttack/REPORT_SOURCES.md) 的「報告表號對照」。AttackVLM 的表號對應待該負責人補。報告內容對應的資料檔與計算腳本：
 
 | 報告內容 | 出處 |
 | --- | --- |
