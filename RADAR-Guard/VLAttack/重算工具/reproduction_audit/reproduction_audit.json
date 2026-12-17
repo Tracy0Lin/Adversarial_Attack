@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-17T06:44:43.506039+00:00",
+  "generated_at": "2026-12-17T07:19:34.544920+00:00",
   "environment": {
     "python": "3.11.9",
     "sklearn": "1.6.1",
@@ -8,7 +8,7 @@
     "joblib": "1.6.0"
   },
   "summary": {
-    "PASS": 391,
+    "PASS": 401,
     "MISMATCH": 2,
     "SKIPPED": 3,
     "ERROR": 0
@@ -4369,6 +4369,116 @@
       "status": "PASS",
       "source": "實驗/程式/4_報告產生/regen_c1c7_by_difficulty.py",
       "note": "還原版腳本（原始產生程式已遺失）；規則：高風險擋、低風險 pred_ref、中風險 pred_0.8"
+    },
+    {
+      "group": "10 報告數字（pipeline_variants）",
+      "name": "Florence 自然情境 初始 ASR 61.7%",
+      "reported": 0.617,
+      "recomputed": 0.617,
+      "abs_diff": 0.0,
+      "tolerance": 0.0005,
+      "status": "PASS",
+      "source": "實驗/資料/Florence/florence_vlattack/exp1/florence2/vqa_florence2_sigma08_fixed/pipeline_variants.csv",
+      "note": "A0_no_defense.asr_before"
+    },
+    {
+      "group": "10 報告數字（pipeline_variants）",
+      "name": "Florence 自然情境 防禦後 ASR 32.8%",
+      "reported": 0.328,
+      "recomputed": 0.328,
+      "abs_diff": 0.0,
+      "tolerance": 0.0005,
+      "status": "PASS",
+      "source": "實驗/資料/Florence/florence_vlattack/exp1/florence2/vqa_florence2_sigma08_fixed/pipeline_variants.csv",
+      "note": "A3_full_mitigate_only.effective_asr"
+    },
+    {
+      "group": "10 報告數字（pipeline_variants）",
+      "name": "Florence 平衡式 防禦後 ASR 46.7%",
+      "reported": 0.467,
+      "recomputed": 0.467,
+      "abs_diff": 0.0,
+      "tolerance": 0.0005,
+      "status": "PASS",
+      "source": "實驗/資料/Florence/florence_vlattack/exp2/florence2/vqa_florence2_sigma08_fixed/pipeline_variants.csv",
+      "note": "A3_full_mitigate_only.effective_asr"
+    },
+    {
+      "group": "10 報告數字（pipeline_variants）",
+      "name": "Florence 壓力 防禦後 ASR 48.7%",
+      "reported": 0.487,
+      "recomputed": 0.487,
+      "abs_diff": 0.0,
+      "tolerance": 0.0005,
+      "status": "PASS",
+      "source": "實驗/資料/Florence/florence_vlattack/exp3/florence2/vqa_florence2_sigma08_fixed/pipeline_variants.csv",
+      "note": "A3_full_mitigate_only.effective_asr"
+    },
+    {
+      "group": "10 報告數字（pipeline_variants）",
+      "name": "Florence 僅第一階段 ASR 56.5%",
+      "reported": 0.565,
+      "recomputed": 0.565,
+      "abs_diff": 0.0,
+      "tolerance": 0.0005,
+      "status": "PASS",
+      "source": "實驗/資料/Florence/florence_vlattack/exp2/florence2/vqa_florence2_sigma08_fixed/pipeline_variants.csv",
+      "note": "A1_stage1_high_block.effective_asr"
+    },
+    {
+      "group": "10 報告數字（pipeline_variants）",
+      "name": "Florence 僅第一階段 良性誤判率 39.3%",
+      "reported": 0.393,
+      "recomputed": 0.393,
+      "abs_diff": 0.0,
+      "tolerance": 0.0005,
+      "status": "PASS",
+      "source": "實驗/資料/Florence/florence_vlattack/exp2/florence2/vqa_florence2_sigma08_fixed/pipeline_variants.csv",
+      "note": "A1b_stage1_mid_high_block.clean_blocked_rate"
+    },
+    {
+      "group": "10 報告數字（pipeline_variants）",
+      "name": "Florence 僅第二階段 ASR 68.7%",
+      "reported": 0.687,
+      "recomputed": 0.687,
+      "abs_diff": 0.0,
+      "tolerance": 0.0005,
+      "status": "PASS",
+      "source": "實驗/資料/Florence/florence_vlattack/exp2/florence2/vqa_florence2_sigma08_fixed/pipeline_variants.csv",
+      "note": "A2b_stage2_mitigate_only.effective_asr"
+    },
+    {
+      "group": "10 報告數字（pipeline_variants）",
+      "name": "Florence 僅第二階段 良性誤判率 24.0%",
+      "reported": 0.24,
+      "recomputed": 0.24,
+      "abs_diff": 0.0,
+      "tolerance": 0.0005,
+      "status": "PASS",
+      "source": "實驗/資料/Florence/florence_vlattack/exp2/florence2/vqa_florence2_sigma08_fixed/pipeline_variants.csv",
+      "note": "A2_stage2_only.clean_blocked_rate"
+    },
+    {
+      "group": "10 報告數字（pipeline_variants）",
+      "name": "Florence 兩階段 良性誤判率 15.9%",
+      "reported": 0.159,
+      "recomputed": 0.159,
+      "abs_diff": 0.0,
+      "tolerance": 0.0005,
+      "status": "PASS",
+      "source": "實驗/資料/Florence/florence_vlattack/exp2/florence2/vqa_florence2_sigma08_fixed/pipeline_variants.csv",
+      "note": "A3_full_pipeline.clean_blocked_rate"
+    },
+    {
+      "group": "10 報告數字（pipeline_variants）",
+      "name": "BLIP 僅第二階段 ASR（REPORT_SOURCES 54.1%） 54.1%",
+      "reported": 0.541,
+      "recomputed": 0.541,
+      "abs_diff": 0.0,
+      "tolerance": 0.0005,
+      "status": "PASS",
+      "source": "實驗/資料/BLIP/主流程_multi_captioner/exp2_blip/sigma08_fixed/pipeline_variants.csv",
+      "note": "A2b_stage2_mitigate_only.effective_asr"
     }
   ]
 }

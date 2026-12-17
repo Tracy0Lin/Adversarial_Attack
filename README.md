@@ -75,14 +75,14 @@ RADAR-Guard 是畢業專題的成果 repo。專題以兩條攻擊線檢驗視覺
 git clone https://github.com/Tracy0Lin/Adversarial_Attack.git
 cd Adversarial_Attack
 
-# VLAttack：396 項檢查，結果寫入 reproduction_audit.json
+# VLAttack：406 項檢查，結果寫入 reproduction_audit.json
 python RADAR-Guard/VLAttack/重算工具/reproduction_audit/verify_reported_numbers.py
 
 # AttackVLM：三個模型的自然／壓力情境
 python3 RADAR-Guard/AttackVLM/scripts/verify_reported_numbers.py
 ```
 
-VLAttack 驗證結果（2026-12-17）：396 項中 391 項相符、2 項不一致、3 項略過，說明見 [reproduction_audit/README.md](RADAR-Guard/VLAttack/重算工具/reproduction_audit/README.md)。AttackVLM 套件需求請見 [MU.md](RADAR-Guard/AttackVLM/MU.md)。
+VLAttack 驗證結果（2026-12-17）：406 項中 401 項相符、2 項不一致、3 項略過，說明見 [reproduction_audit/README.md](RADAR-Guard/VLAttack/重算工具/reproduction_audit/README.md)。AttackVLM 套件需求請見 [MU.md](RADAR-Guard/AttackVLM/MU.md)。
 
 repo 放在很深的資料夾時（完整路徑超過 260 字元），Windows 上 Python 會讀不到部分檔案。請放在較短的路徑，或開啟 Windows 長路徑支援。
 

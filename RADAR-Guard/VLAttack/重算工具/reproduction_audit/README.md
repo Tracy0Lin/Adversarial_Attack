@@ -19,17 +19,17 @@ python 重算工具/reproduction_audit/verify_reported_numbers.py
 
 缺少某個輸入檔時，該項會記為 `SKIPPED`，其他項照常執行。
 
-## 結果（2026-11-27，資料版本 commit `64ac36d`，scikit-learn 1.6.1）
+## 結果（2026-12-17，scikit-learn 1.6.1）
 
-共 396 項：**391 項 PASS、2 項不一致、3 項略過**，0 項錯誤。
+共 406 項：**401 項 PASS、2 項不一致、3 項略過**，0 項錯誤。
 
 | 類別 | 檢查內容 | PASS | 不一致 | 略過 |
 |---|---|---:|---:|---:|
-| 1 攻擊 | Exp1 ASR、SSIM | 2 | | |
+| 1 攻擊 | Exp1 攻擊紀錄 ASR、計分表初始 ASR 46.1%、SSIM | 3 | | |
 | 2 Stage 1 正式 11/22 | Exp1／Exp2 cosine 與角距四維的 AUROC、Recall、Precision、F1 | 26 | | |
 | 3 Stage 1 分流 | `tcvad_stage1_4_academic_dataset.csv` 逐列風險分數與分類 | 4 | | |
 | 4 Stage 2 | SSS σ*=0.8、翻轉偵測 σ_det=1.5 | 14 | | |
-| 5 端到端 ASR | Exp1／Exp2／Exp3 防禦後 ASR | 3 | 2 | |
+| 5 端到端 ASR | Exp1／Exp2／Exp3 防禦後 ASR | 5 | | |
 | 6 模型檔 | 三個 `.joblib` 與 `model_metadata.json` | 16 | | |
 | 7 BLIP sigma08_fixed | Exp1～3，見下方說明 | 50 | | |
 | 7 BLIP 預設 θ | Exp1～3（C1～C7 的來源） | 46 | 2 | |
@@ -40,6 +40,7 @@ python 重算工具/reproduction_audit/verify_reported_numbers.py
 | 8 C1～C7 BLIP_victim | 從計分表重算分類、筆數、照片數、百分比 | 9 | | |
 | 8 C1～C7 Florence_victim | 同上 | 10 | | |
 | 9 題目難度 | `labels.csv` 合併、二元難度、還原版腳本重算 `c1c7_by_difficulty.csv` 全部 72 列 | 19 | | |
+| 10 報告數字 | Florence-2 三情境防禦前後 ASR、消融表 ASR 與良性誤判率；BLIP 僅第二階段 ASR（讀第 7 類已驗證的 `pipeline_variants.csv`） | 10 | | |
 
 **第 7 類每一個 Exp 檢查的項目：**
 - Stage 1 逐列風險分數（Exp1／Exp2 依照片五折；Exp3 以 Exp2 全部資料訓練後套用）

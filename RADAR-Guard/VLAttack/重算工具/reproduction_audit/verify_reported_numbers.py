@@ -708,9 +708,31 @@ def audit_difficulty():
              "產生此表的腳本不在 repo；C2／C4／C6 的分法與 build_report.py 不同（例如 BLIP exp1 C2=78 vs 25），且有未定義的 X 類")
 
 
+def audit_reported_variants():
+    """Report numbers read off pipeline_variants.csv (audit_analyze_runs already recomputes that file from rows_scored)."""
+    flo = FLO / "florence_vlattack"
+    rows = [  # (label, file, variant, column, reported)
+        ("Florence 自然情境 初始 ASR", flo / "exp1/florence2/vqa_florence2_sigma08_fixed", "A0_no_defense", "asr_before", 0.617),
+        ("Florence 自然情境 防禦後 ASR", flo / "exp1/florence2/vqa_florence2_sigma08_fixed", "A3_full_mitigate_only", "effective_asr", 0.328),
+        ("Florence 平衡式 防禦後 ASR", flo / "exp2/florence2/vqa_florence2_sigma08_fixed", "A3_full_mitigate_only", "effective_asr", 0.467),
+        ("Florence 壓力 防禦後 ASR", flo / "exp3/florence2/vqa_florence2_sigma08_fixed", "A3_full_mitigate_only", "effective_asr", 0.487),
+        ("Florence 僅第一階段 ASR", flo / "exp2/florence2/vqa_florence2_sigma08_fixed", "A1_stage1_high_block", "effective_asr", 0.565),
+        ("Florence 僅第一階段 良性誤判率", flo / "exp2/florence2/vqa_florence2_sigma08_fixed", "A1b_stage1_mid_high_block", "clean_blocked_rate", 0.393),
+        ("Florence 僅第二階段 ASR", flo / "exp2/florence2/vqa_florence2_sigma08_fixed", "A2b_stage2_mitigate_only", "effective_asr", 0.687),
+        ("Florence 僅第二階段 良性誤判率", flo / "exp2/florence2/vqa_florence2_sigma08_fixed", "A2_stage2_only", "clean_blocked_rate", 0.240),
+        ("Florence 兩階段 良性誤判率", flo / "exp2/florence2/vqa_florence2_sigma08_fixed", "A3_full_pipeline", "clean_blocked_rate", 0.159),
+        ("BLIP 僅第二階段 ASR（REPORT_SOURCES 54.1%）", MAIN / "exp2_blip/sigma08_fixed", "A2b_stage2_mitigate_only", "effective_asr", 0.541),
+    ]
+    for label, d, variant, col, reported in rows:
+        p = d / "pipeline_variants.csv"
+        pv = pd.read_csv(p).set_index("variant")
+        check("10 報告數字（pipeline_variants）", f"{label} {reported:.1%}", reported, float(pv.loc[variant, col]), rel(p), 5e-4,
+              f"{variant}.{col}")
+
+
 def main():
     for fn in [audit_attack, audit_stage1_formal, audit_stage1_routing, audit_stage2, audit_end_to_end, audit_models,
-               audit_analyze_runs, audit_c1c7, audit_difficulty]:
+               audit_analyze_runs, audit_c1c7, audit_difficulty, audit_reported_variants]:
         try:
             fn()
         except Exception as exc:  # keep going; record the failure
