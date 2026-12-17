@@ -11,7 +11,7 @@
 
 ## 執行方式
 
-需要 Python 3.10 或 3.11，套件版本與網站環境相同：`scikit-learn==1.6.1`、`numpy==1.26.4`、`pandas==2.3.3`、`joblib==1.6.0`。
+需要 Python 3.10 或 3.11：`scikit-learn==1.6.1`、`numpy==1.24.4`、`pandas==2.3.3`、`joblib==1.6.0`。numpy 必須是 1.24.4（網站環境的 1.26.4 不行）：numpy 1.25 起在支援 AVX-512 的 CPU 上，`np.argsort` 對同題數照片的排列順序會改變，`GroupKFold` 分出的五折就和原實驗不同，有 AVX-512 的電腦或 CI 機器會出現約 60 項不一致。
 
 ```bash
 python 重算工具/reproduction_audit/verify_reported_numbers.py

@@ -43,7 +43,7 @@ RADAR-Guard 是畢業專題的成果 repo。專題以兩條攻擊線檢驗視覺
 
 | 用途 | Python | 主要套件 | 環境檔 |
 | --- | --- | --- | --- |
-| 驗算報告數字（VLAttack） | 3.10 或 3.11 | scikit-learn 1.6.1、numpy 1.26.4、pandas 2.3.3、joblib 1.6.0 | [requirements.txt](RADAR-Guard/VLAttack/requirements.txt) |
+| 驗算報告數字（VLAttack） | 3.10 或 3.11 | scikit-learn 1.6.1、numpy **1.24.4**（1.25 以上在 AVX-512 CPU 上五折分法會變）、pandas 2.3.3、joblib 1.6.0 | [requirements.txt](RADAR-Guard/VLAttack/requirements.txt) |
 | VLAttack 網頁與推論 | 3.10.11 | PyTorch 2.2.2、scikit-learn 1.6.1 | [requirements.txt](RADAR-Guard/VLAttack/requirements.txt) |
 | VLAttack 實驗 | 3.10.11 | PyTorch 1.13.1、scikit-learn 1.7.2 | [requirements_experiment.txt](RADAR-Guard/VLAttack/requirements_experiment.txt)、[environment.yaml](RADAR-Guard/VLAttack/environment.yaml) |
 | AttackVLM | 3.9 | PyTorch 2.5.1+cu121、LAVIS 1.0.2 | 【待補】目前只有環境清點檔 `runtime/blip/environment/requirements.reference.txt`，尚不能一鍵安裝 |
