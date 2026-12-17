@@ -110,7 +110,7 @@ pip install scikit-learn==1.6.1 numpy==1.24.4 pandas==2.3.3 joblib==1.6.0
 python RADAR-Guard/VLAttack/重算工具/reproduction_audit/verify_reported_numbers.py
 ```
 
-**注意 numpy 版本：** 驗算腳本用 `GroupKFold(n_splits=5)` 依照片分折，同大小的照片群組之間的順序由 `numpy.argsort` 的預設排序決定。numpy 1.25 起這個排序的平手順序改變，分折結果就不同。numpy 1.24.4（或 1.24.3）得到 **406 項中 401 項相符、2 項不一致、3 項略過**；numpy 1.25.0 與 1.26.4 得到 337 項相符、66 項不一致。CI 目前固定 `numpy==1.26.4`，所以 2026-12-17 的三次 CI 都失敗。
+**注意 numpy 版本：** 驗算腳本用 `GroupKFold(n_splits=5)` 依照片分折，同大小的照片群組之間的順序由 `numpy.argsort` 的預設排序決定。numpy 1.25 起，在支援 AVX-512 的 CPU 上這個排序的平手順序會改變，分折結果就不同。numpy 1.24.4（或 1.24.3）在任何 CPU 上都得到 **406 項中 401 項相符、2 項不一致、3 項略過**；numpy 1.25 以上在有 AVX-512 的機器得到 337 項相符、66 項不一致（沒有 AVX-512 的機器仍是 401 項）。2026-12-17 的三次 CI 因此失敗；CI 已改為固定 `numpy==1.24.4`（commit `46bfeb4`），之後恢復通過。
 
 乾淨安裝測試（2026-12-17，Linux x86_64，全新 clone，conda 26.9.4）：
 
