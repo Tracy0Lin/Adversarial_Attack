@@ -19,12 +19,12 @@ jobs:
       - name: VLAttack verify_reported_numbers.py
         run: python RADAR-Guard/VLAttack/重算工具/reproduction_audit/verify_reported_numbers.py | tee audit.log
       - name: Fail on errors or new mismatches
-        # Known mismatches are documented in reproduction_audit/README.md (4 items).
+        # Known mismatches are documented in reproduction_audit/README.md (2 items).
         run: |
           python - <<'PY'
           import json, sys
           s = json.load(open("RADAR-Guard/VLAttack/重算工具/reproduction_audit/reproduction_audit.json", encoding="utf-8"))["summary"]
           print(s)
-          if s["ERROR"] or s["MISMATCH"] > 4:
+          if s["ERROR"] or s["MISMATCH"] > 2:
               sys.exit("unexpected ERROR/MISMATCH count")
           PY

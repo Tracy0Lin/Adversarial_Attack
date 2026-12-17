@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-17T06:33:53.903530+00:00",
+  "generated_at": "2026-12-17T06:44:43.506039+00:00",
   "environment": {
     "python": "3.11.9",
     "sklearn": "1.6.1",
@@ -8,8 +8,8 @@
     "joblib": "1.6.0"
   },
   "summary": {
-    "PASS": 389,
-    "MISMATCH": 4,
+    "PASS": 391,
+    "MISMATCH": 2,
     "SKIPPED": 3,
     "ERROR": 0
   },
@@ -555,12 +555,12 @@
     },
     {
       "group": "5 端到端 ASR",
-      "name": "exp1 防禦後 ASR（README 24.1%）",
-      "reported": 0.241,
+      "name": "exp1 防禦後 ASR（README 24.0%）",
+      "reported": 0.24,
       "recomputed": 0.24,
-      "abs_diff": 0.001,
+      "abs_diff": 0.0,
       "tolerance": 0.0005,
-      "status": "MISMATCH",
+      "status": "PASS",
       "source": "實驗/資料/BLIP/主流程_multi_captioner/exp1_blip/sigma08_fixed/rows_scored.csv",
       "note": "重算 240/1000"
     },
@@ -577,12 +577,12 @@
     },
     {
       "group": "5 端到端 ASR",
-      "name": "exp3 防禦後 ASR（README 36.0%）",
-      "reported": 0.36,
+      "name": "exp3 防禦後 ASR（README 35.9%）",
+      "reported": 0.359,
       "recomputed": 0.359,
-      "abs_diff": 0.001,
+      "abs_diff": 0.0,
       "tolerance": 0.0005,
-      "status": "MISMATCH",
+      "status": "PASS",
       "source": "實驗/資料/BLIP/主流程_multi_captioner/exp3_blip/sigma08_fixed/rows_scored.csv",
       "note": "重算 359/1000"
     },

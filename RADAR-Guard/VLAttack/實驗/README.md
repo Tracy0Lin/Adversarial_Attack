@@ -30,7 +30,7 @@ VLAttack 攻擊與 RADAR-Guard 防禦的實驗程式、資料與模型。
 | SSS 0.5766、ΔASR 0.4571、IQP 0.4596、SP 0.9126（σ*=0.8） | `資料/BLIP/舊流程/exp2_success1000/sss_best_theta.json` | `程式/3_評估/sss_denoise.py` | 舊流程 |
 | 翻轉偵測 TPR 40.66%、FPR 5.32%、Youden J 0.3535、被騙樣本 TPR 83.03%（σ_det=1.5） | `資料/BLIP/舊流程/exp2_success1000/baseline_exp1/theta_det.json` | `程式/3_評估/answer_flip_detector.py` | 舊流程 |
 | Exp2 防禦後 ASR 40.9% | `資料/BLIP/舊流程/exp2_success1000/mitigation_summary.csv` | `程式/3_評估/mitigation_summary.py` | 舊流程 |
-| Exp1 防禦後 ASR 24.0%、Exp3 35.9%（README 寫 24.1%、36.0%） | `資料/BLIP/主流程_multi_captioner/exp{1,3}_blip/sigma08_fixed/pipeline_variants.csv`（`A3_full_mitigate_only`） | `程式/3_評估/run_analyze_sigma08.py` → `analyze.py` | 主流程 |
+| Exp1 防禦後 ASR 24.0%、Exp3 35.9%（簡報寫 24.1%、36.0%） | `資料/BLIP/主流程_multi_captioner/exp{1,3}_blip/sigma08_fixed/pipeline_variants.csv`（`A3_full_mitigate_only`） | `程式/3_評估/run_analyze_sigma08.py` → `analyze.py` | 主流程 |
 | 主流程 Exp2 防禦後 ASR 39.5% | `資料/BLIP/主流程_multi_captioner/exp2_blip/sigma08_fixed/pipeline_variants.csv` | 同上 | 主流程 |
 | 部署模型與 OOF AUROC 0.6456 | `模型/stage1_rbf_svm_rotate5_exp1.joblib`、`模型/model_metadata.json` | `程式/2_訓練/train_stage1_svm.py` | — |
 | Florence-2 三實驗 | `資料/Florence/florence_vlattack/exp{1,2,3}/florence2/vqa_florence2_sigma08_fixed/` | `程式/3_評估/analyze.py`（`--vqa-backend florence2`） | 主流程 |

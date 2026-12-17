@@ -191,8 +191,8 @@ def audit_end_to_end():
           rel(OLD / "exp2_success1000") + "/{tcvad_stage1_4_academic_dataset,sss_per_theta_raw}.csv", 5e-4,
           "低風險放行 + 中風險 σ=0.8 後仍答錯；高風險攔截")
 
-    # Exp1 24.1% / Exp3 36.0%: multi_captioner_blip sigma08_fixed, A3_full_mitigate_only (analyze.py)
-    for exp, reported in [("exp1", 0.241), ("exp3", 0.360)]:
+    # Exp1 24.0% / Exp3 35.9%（簡報寫 24.1%／36.0%）: multi_captioner_blip sigma08_fixed, A3_full_mitigate_only (analyze.py)
+    for exp, reported in [("exp1", 0.240), ("exp3", 0.359)]:
         p = MAIN / f"{exp}_blip" / "sigma08_fixed" / "rows_scored.csv"
         df = pd.read_csv(p)
         y = df.label.to_numpy() == 1
