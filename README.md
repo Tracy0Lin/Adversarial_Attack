@@ -129,7 +129,7 @@ repo 放在很深的資料夾時（完整路徑超過 260 字元），Windows �
 
 ### 缺少的程式與資料（受影響的結果無法從頭重跑）
 
-- **VLAttack 五折模型與每折測試 ID**：當時沒有存檔。分折方式為 `GroupKFold(n_splits=5)`、依 `photo_id` 分組、不洗牌，搭配 RBF SVC（C=1、`class_weight=balanced`），結果是確定性的，目前尚未重新訓練。repo 內只有 3 個 `.joblib`。
+- **VLAttack 五折模型與每折測試 ID（已補）**：原始檔當時沒有存檔，已於 2026-12-17 用 `重算工具/export_fold_models.py` 重新訓練並存檔於 `實驗/模型/五折/`：11/22 正式版（Exp1／Exp2 × cosine／角距四維）與主流程 sigma08_fixed（BLIP、Florence-2 的 Exp1／Exp2）共 8 組、40 個 `.joblib`，附每折測試 ID（`test_ids.csv`）。分折為 `GroupKFold(n_splits=5)`、依 `photo_id` 分組、不洗牌，搭配 RBF SVC（C=1、`class_weight=balanced`）；匯出時逐列比對 repo 內存的 OOF 分數，最大誤差 2.7e-12。Exp3 不分折，以 Exp2 全部資料訓練後套用。
 - **Stable Diffusion 目標影像生成程式**：未找到產生 AttackVLM 目標圖的程式、prompt 與 seed，無法重建一模一樣的目標圖。
 - **AttackVLM 十二組濾波選參、三種情境與消融的啟動與彙整腳本**：只保留正式輸出與部分腳本。
 - **整合版網站的可攜性**：`RADAR-Guard/Web/` 的啟動腳本與即時引擎已改用部署環境變數，設定範本見 [Web/.env.example](RADAR-Guard/Web/.env.example)，操作方式見 [Web README](RADAR-Guard/Web/README.md)。各主機仍須建立自己的 `.env` 並設定模型、資料與 Python 路徑；乾淨環境安裝與跨機器端到端驗收尚未完成。

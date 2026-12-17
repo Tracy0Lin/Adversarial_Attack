@@ -1,0 +1,52 @@
+{
+  "flow": "Florence2_florence_vlattack_sigma08_fixed_exp1",
+  "note": "實驗/資料/Florence/florence_vlattack/exp1/florence2/vqa_florence2_sigma08_fixed/rows_scored.csv；oof_score 為 sigmoid(margin)，對照 risk 欄",
+  "split": "GroupKFold(n_splits=5) by photo_id, no shuffle",
+  "model": "StandardScaler + SVC(kernel=rbf, C=1.0, class_weight=balanced)",
+  "features": [
+    "d_center",
+    "d_iqr",
+    "d_tail",
+    "d_q95"
+  ],
+  "sklearn": "1.6.1",
+  "rows": 2000,
+  "oof_max_abs_diff_vs_repo": 0.0,
+  "folds": [
+    {
+      "fold": 1,
+      "file": "fold1.joblib",
+      "n_train": 1600,
+      "n_test": 400,
+      "sha256": "edc009e05ddcbd7070a3ff80ddfc772f4f64b7d3f9151f74a45ed7f985687193"
+    },
+    {
+      "fold": 2,
+      "file": "fold2.joblib",
+      "n_train": 1600,
+      "n_test": 400,
+      "sha256": "ed74da748a4fb3c4a4209bee887ebddee8c129c7bbfb077e1c7f7f1cc521fedf"
+    },
+    {
+      "fold": 3,
+      "file": "fold3.joblib",
+      "n_train": 1600,
+      "n_test": 400,
+      "sha256": "31dd0036743bf985c6e7f910e41fd96b75f80052d9f004dbcd9197907b834ce9"
+    },
+    {
+      "fold": 4,
+      "file": "fold4.joblib",
+      "n_train": 1600,
+      "n_test": 400,
+      "sha256": "c16c9de8f0d14c68fd9f1dc6afd75de1ecaa96bb6e79a3c9742b519f6033b7f4"
+    },
+    {
+      "fold": 5,
+      "file": "fold5.joblib",
+      "n_train": 1600,
+      "n_test": 400,
+      "sha256": "8538486121ff399d99bc8962744e707484cc33c4f617f74371264b55fe90d080"
+    }
+  ]
+}

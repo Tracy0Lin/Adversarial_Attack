@@ -1,0 +1,52 @@
+{
+  "flow": "BLIP_sigma08_fixed_exp1",
+  "note": "實驗/資料/BLIP/主流程_multi_captioner/exp1_blip/sigma08_fixed/rows_scored.csv；oof_score 為 sigmoid(margin)，對照 risk 欄",
+  "split": "GroupKFold(n_splits=5) by photo_id, no shuffle",
+  "model": "StandardScaler + SVC(kernel=rbf, C=1.0, class_weight=balanced)",
+  "features": [
+    "d_center",
+    "d_iqr",
+    "d_tail",
+    "d_q95"
+  ],
+  "sklearn": "1.6.1",
+  "rows": 2000,
+  "oof_max_abs_diff_vs_repo": 0.0,
+  "folds": [
+    {
+      "fold": 1,
+      "file": "fold1.joblib",
+      "n_train": 1600,
+      "n_test": 400,
+      "sha256": "8bc5e3ce3742a45c7ac0ccfc535d2ff5022414ac37af0e211e37df273ad8d802"
+    },
+    {
+      "fold": 2,
+      "file": "fold2.joblib",
+      "n_train": 1600,
+      "n_test": 400,
+      "sha256": "9caa2d2db255a9ef656f40bf554a6990dc9e9ffccf2712ecc523edac5b1d129c"
+    },
+    {
+      "fold": 3,
+      "file": "fold3.joblib",
+      "n_train": 1600,
+      "n_test": 400,
+      "sha256": "5c03fe3d15c03ef3de146eff6867953aa87d3ad7cbdb198d056e5b516285fca7"
+    },
+    {
+      "fold": 4,
+      "file": "fold4.joblib",
+      "n_train": 1600,
+      "n_test": 400,
+      "sha256": "01628c97a1f0d285f9b6da6bff8740ff910ae4b6bdb78e9921e1095f8353b9ab"
+    },
+    {
+      "fold": 5,
+      "file": "fold5.joblib",
+      "n_train": 1600,
+      "n_test": 400,
+      "sha256": "baa6de7c568548827646072898230e3efdb4124a3803c78c00a3468d2fe1eab0"
+    }
+  ]
+}

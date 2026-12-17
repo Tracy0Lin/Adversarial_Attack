@@ -233,7 +233,7 @@ export VLATTACK_CHECKPOINTS_DIR=/data/models/blip    # Linux / macOS
 
 ### 無法復原或需要注意的項目
 
-- **五折模型檔與每折測試 ID 當時沒有存檔，找不到。** 可以重新產生：`run_rotation_cos_vs_ang.py`／`analyze.py` 用 `GroupKFold(n_splits=5)`（依 `photo_id` 分組、不洗牌）加 RBF SVC（C=1、`class_weight=balanced`），結果是確定性的。本次**沒有重新訓練**。
+- **五折模型檔與每折測試 ID 當時沒有存檔，已重新產生。** 已於 2026-12-17 用 `重算工具/export_fold_models.py` 重新訓練並存檔於 `實驗/模型/五折/`：11/22 正式版（Exp1／Exp2 × cosine／角距四維）與主流程 sigma08_fixed（BLIP、Florence-2 的 Exp1／Exp2）共 8 組、40 個 `.joblib`，附每折測試 ID（`test_ids.csv`）。分折為 `GroupKFold(n_splits=5)`、依 `photo_id` 分組、不洗牌，搭配 RBF SVC（C=1、`class_weight=balanced`）；匯出時逐列比對 repo 內存的 OOF 分數，最大誤差 2.7e-12。Exp3 不分折，以 Exp2 全部資料訓練後套用。
 - **8 個腳本在原電腦找不到原檔**：`requirements_experiment.txt`、`實驗/程式/2_訓練/train_stage1_svm.py`、`實驗/程式/3_評估/compute_rpf1.py`、`實驗/程式/3_評估/run_rotation_cos_vs_ang.py`、`實驗/程式/4_報告產生/實驗二_cos_vs_角距_圖表/build_exp2_excel_and_figures.py`、`系統/1_系統完整程式/radar_guard_cli.py`、`vlattack_gpu_worker.py`、`templates/vlattack.html`。
 - **Florence_victim 的 Exp1 與 Exp2 計分表逐位元相同**（`vqa_florence2` 與 `sigma08_fixed` 都是），Exp3 不同。
 - **Florence_victim `exp1_mixed1000/visual_results` 有 2,803 張 PNG、涵蓋 1,803 個 question id**（不是 1,000 對），且沒有 `dataset_manifest.csv`。

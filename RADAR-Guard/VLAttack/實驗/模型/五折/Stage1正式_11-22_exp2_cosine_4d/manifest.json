@@ -1,0 +1,52 @@
+{
+  "flow": "Stage1正式_11-22_exp2_cosine_4d",
+  "note": "實驗/資料/BLIP/Stage1正式_11-22/exp2_features.csv；oof_score 為 SVM margin，對照 oof_scores.csv",
+  "split": "GroupKFold(n_splits=5) by photo_id, no shuffle",
+  "model": "StandardScaler + SVC(kernel=rbf, C=1.0, class_weight=balanced)",
+  "features": [
+    "d_center",
+    "d_iqr",
+    "d_tail",
+    "d_q95"
+  ],
+  "sklearn": "1.6.1",
+  "rows": 2000,
+  "oof_max_abs_diff_vs_repo": 2.4097390749489023e-12,
+  "folds": [
+    {
+      "fold": 1,
+      "file": "fold1.joblib",
+      "n_train": 1600,
+      "n_test": 400,
+      "sha256": "fe6a4e1025ecf0b14cc509c5910b6fc0978bf6c7b8e73589876ebad3dc8f5d84"
+    },
+    {
+      "fold": 2,
+      "file": "fold2.joblib",
+      "n_train": 1600,
+      "n_test": 400,
+      "sha256": "ae162eb0dd9fdf43f0e139e603cecaac347a0e4069789bb89b823f5610e62fb9"
+    },
+    {
+      "fold": 3,
+      "file": "fold3.joblib",
+      "n_train": 1600,
+      "n_test": 400,
+      "sha256": "14e3a92a686837e064a26a6c072855cfbfddef3a9de5d425126a0b4d96ae12f4"
+    },
+    {
+      "fold": 4,
+      "file": "fold4.joblib",
+      "n_train": 1600,
+      "n_test": 400,
+      "sha256": "be3152ef36b79cf7842e3664b24556864a9f4430f6783c01cfa392232c018e7c"
+    },
+    {
+      "fold": 5,
+      "file": "fold5.joblib",
+      "n_train": 1600,
+      "n_test": 400,
+      "sha256": "1de7ddae7aa012cb8fd5cb592bb6bd536d7f1d60e109e6cf98a104cb23af5f3a"
+    }
+  ]
+}

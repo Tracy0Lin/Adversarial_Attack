@@ -9,6 +9,7 @@
 | `stage1_rbf_svm_rotate5_exp1.joblib` | Scikit-learn Pipeline (`StandardScaler` + `SVC(kernel='rbf', C=1.0, class_weight='balanced')`) | **系統部署用 Stage 1 風險分類器**，由 `實驗/程式/2_訓練/train_stage1_svm.py` 於 Exp1 `rotate_5`（2,000 列 4D 角距離特徵）訓練匯出；同步置於 `系統/1_系統完整程式/models_params/`。5-fold GroupKFold OOF AUROC = **0.6456**、F1 = **0.5762**。 |
 | `stage1_rbf_svm_formal1122_exp1.joblib` | Scikit-learn Pipeline | 由 11/22 正式重跑 `實驗/資料/BLIP/Stage1正式_11-22/exp1_features.csv`（Angular 4D，2,000 列）訓練匯出。 |
 | `stage1_rbf_svm_formal1122_exp2.joblib` | Scikit-learn Pipeline | 由 11/22 正式重跑 `實驗/資料/BLIP/Stage1正式_11-22/exp2_features.csv`（Angular 4D，2,000 列）訓練匯出。 |
+| `五折/<流程>/` | 每組 5 個 `fold{1..5}.joblib`、`test_ids.csv`、`manifest.json` | 五折交叉驗證各折的 Stage 1 模型（共 8 組），由 `重算工具/export_fold_models.py` 於 2026-12-17 重新訓練；OOF 分數與 repo 內存的分數逐列一致。 |
 | `model_metadata.json` | JSON | 上述三個 `.joblib` 模型之訓練環境版本（`scikit-learn 1.6.1`、`joblib 1.6.0`）、特徵欄位、StandardScaler mean/scale、Support Vectors 數量與 5-fold GroupKFold 指標。 |
 | `radar_guard_params.json` | JSON | 系統與實驗完整超參數（BSA PGD `ε=0.125`, `α=0.002`, `steps=100`；Stage 1 `k=10`, `±5°`, `0.30/0.70` 分流；Stage 2 `5×5` Gaussian `σ*=0.8`, `σ_det=1.5`）。 |
 | `sss_best_theta.json` | JSON | Stage 2 SSS 網格搜尋最佳參數輸出（來自 `exp2_success1000`：`kernel=5`, `sigma=0.8`, `sss=0.5766`）。 |
