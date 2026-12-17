@@ -1,0 +1,48 @@
+name: verify-windows-env
+
+# B3: check that RADAR-Guard/VLAttack/environment.yaml installs on a clean Windows runner.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - RADAR-Guard/VLAttack/environment.yaml
+      - .github/workflows/verify-windows-env.yml
+  push:
+    branches:
+      - b3-windows-ci-test
+
+jobs:
+  windows-env:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          auto-activate-base: false
+          miniconda-version: latest
+      - name: conda version
+        run: conda --version
+      - name: conda env create
+        run: conda env create -f RADAR-Guard/VLAttack/environment.yaml
+      - name: Smoke test imports
+        run: |
+          conda activate VLAttack
+          python --version
+          python - <<'PY'
+          import importlib
+          import numpy, pandas, sklearn, torch, transformers, timm, fasttext, tensorflow, cv2, PIL
+          for name, mod in [("numpy", numpy), ("pandas", pandas), ("sklearn", sklearn), ("torch", torch),
+                            ("transformers", transformers), ("timm", timm), ("fasttext", fasttext),
+                            ("tensorflow", tensorflow), ("cv2", cv2), ("PIL", PIL)]:
+              print(f"OK import {name} {getattr(mod, '__version__', '')}")
+          import platform
+          print("platform:", platform.platform())
+          PY
+      - name: pip list
+        run: |
+          conda activate VLAttack
+          python -m pip list
+          python -m pip check || true
