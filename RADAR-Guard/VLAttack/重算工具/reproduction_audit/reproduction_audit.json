@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-27T16:35:21.911092+00:00",
+  "generated_at": "2026-12-17T06:33:53.903530+00:00",
   "environment": {
     "python": "3.11.9",
     "sklearn": "1.6.1",
@@ -8,7 +8,7 @@
     "joblib": "1.6.0"
   },
   "summary": {
-    "PASS": 388,
+    "PASS": 389,
     "MISMATCH": 4,
     "SKIPPED": 3,
     "ERROR": 0
@@ -34,6 +34,17 @@
       "tolerance": 5e-05,
       "status": "PASS",
       "source": "實驗/資料/BLIP/舊流程/exp1_mixed1000/dataset_manifest.csv",
+      "note": ""
+    },
+    {
+      "group": "1 攻擊",
+      "name": "Exp1 初始 ASR（報告 46.1%，計分表 461/1000）",
+      "reported": 0.461,
+      "recomputed": 0.461,
+      "abs_diff": 0.0,
+      "tolerance": 0.0005,
+      "status": "PASS",
+      "source": "實驗/資料/BLIP/主流程_multi_captioner/exp1_blip/sigma08_fixed/rows_scored.csv",
       "note": ""
     },
     {

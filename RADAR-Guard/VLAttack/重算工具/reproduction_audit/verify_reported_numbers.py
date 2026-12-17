@@ -82,6 +82,11 @@ def audit_attack():
     succ = df["attack_success"].astype(str).str.lower().eq("true")
     check("1 攻擊", "Exp1 ASR（462/1000）", 0.462, succ.mean(), rel(p), 1e-9)
     check("1 攻擊", "Exp1 平均 SSIM", 0.8003, df["ssim"].mean(), rel(p), 5e-5)
+    # 報告／簡報的初始 ASR 46.1%：攻擊圖存成 PNG 後重測（計分表 fooled_before），與攻擊紀錄 462 不同
+    p = MAIN / "exp1_blip" / "sigma08_fixed" / "rows_scored.csv"
+    df = pd.read_csv(p)
+    fb = df.loc[df.label == 1, "fooled_before"].astype(str).str.lower().eq("true")
+    check("1 攻擊", "Exp1 初始 ASR（報告 46.1%，計分表 461/1000）", 0.461, fb.mean(), rel(p), 5e-4)
 
 
 # ------------------------------------------------- 2. Stage 1 formal 11/22 OOF

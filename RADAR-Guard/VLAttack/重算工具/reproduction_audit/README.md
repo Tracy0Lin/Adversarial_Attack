@@ -21,7 +21,7 @@ python 重算工具/reproduction_audit/verify_reported_numbers.py
 
 ## 結果（2026-11-27，資料版本 commit `64ac36d`，scikit-learn 1.6.1）
 
-共 395 項：**388 項 PASS、4 項不一致、3 項略過**，0 項錯誤。
+共 396 項：**389 項 PASS、4 項不一致、3 項略過**，0 項錯誤。
 
 | 類別 | 檢查內容 | PASS | 不一致 | 略過 |
 |---|---|---:|---:|---:|

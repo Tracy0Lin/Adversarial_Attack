@@ -14,11 +14,12 @@ python RADAR-Guard/VLAttack/重算工具/reproduction_audit/verify_reported_numb
 
 | 報告內容 | 資料檔 | 計算腳本 |
 | --- | --- | --- |
-| 攻擊成效：Exp1 ASR 46.2%、SSIM 0.8003 | `實驗/資料/BLIP/舊流程/exp1_mixed1000/` | `實驗/程式/1_攻擊與資料建立/` |
+| 攻擊成效：Exp1 初始 ASR 46.1%（461/1000，計分表 `fooled_before`） | `實驗/資料/BLIP/主流程_multi_captioner/exp1_blip/sigma08_fixed/rows_scored.csv` | `實驗/程式/3_評估/analyze.py` |
+| 攻擊紀錄：Exp1 462/1000、SSIM 0.8003 | `實驗/資料/BLIP/舊流程/exp1_mixed1000/` | `實驗/程式/1_攻擊與資料建立/` |
 | Stage 1 正式 11/22：Exp1、Exp2 的 cosine／角距四維 AUROC、Recall、Precision、F1 | `實驗/資料/BLIP/Stage1正式_11-22/`（`formal_1122_rpf1.csv`、`oof_scores.csv`、`bootstrap_delta.csv`） | `實驗/程式/3_評估/run_rotation_cos_vs_ang.py`、`compute_rpf1.py` |
 | Stage 1 風險分流（逐列風險分數與低／中／高） | `實驗/資料/BLIP/舊流程/*/tcvad_stage1_4_academic_dataset.csv` | `實驗/程式/2_訓練/train_stage1_svm.py` |
 | Stage 2：SSS σ\* = 0.8、翻轉偵測 σ_det = 1.5 | `實驗/資料/BLIP/舊流程/exp2_success1000/`（`sss_per_theta_raw.csv`、`sss_best_theta.json`）、`舊流程/steps100_alpha0.002_run1000/`（`theta_det.json`、`theta_det_sweep.csv`） | `實驗/程式/3_評估/`（`sss_denoise.py`、`evaluate_stage2_gaussian.py`、`answer_flip_detector.py`） |
-| 端到端 ASR：Exp1 46.2% → 24.1% | `實驗/資料/BLIP/主流程_multi_captioner/exp1_blip/sigma08_fixed/rows_scored.csv`、`pipeline_variants.csv` | `實驗/程式/3_評估/analyze.py`、`run_analyze_sigma08.py` |
+| 端到端 ASR：Exp1 46.1% → 24.1%（相對下降 47.72%） | `實驗/資料/BLIP/主流程_multi_captioner/exp1_blip/sigma08_fixed/rows_scored.csv`、`pipeline_variants.csv` | `實驗/程式/3_評估/analyze.py`、`run_analyze_sigma08.py` |
 | 端到端 ASR：Exp2 100% → 40.9% | `實驗/資料/BLIP/舊流程/exp2_success1000/`（`tcvad_stage1_4_academic_dataset.csv`、`sss_per_theta_raw.csv`） | `實驗/程式/3_評估/evaluate_best_stage1_new.py` |
 | 端到端 ASR：Exp3 100% → 36.0% | `實驗/資料/BLIP/主流程_multi_captioner/exp3_blip/sigma08_fixed/rows_scored.csv`、`pipeline_variants.csv` | 同 Exp1 |
 | Florence-2 三個實驗（報告用） | `實驗/資料/Florence/florence_vlattack/exp{1,2,3}/florence2/vqa_florence2_sigma08_fixed/` | `實驗/程式/Florence/評估/` |

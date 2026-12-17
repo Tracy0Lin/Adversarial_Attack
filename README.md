@@ -75,14 +75,14 @@ RADAR-Guard 是畢業專題的成果 repo。專題以兩條攻擊線檢驗視覺
 git clone https://github.com/Tracy0Lin/Adversarial_Attack.git
 cd Adversarial_Attack
 
-# VLAttack：395 項檢查，結果寫入 reproduction_audit.json
+# VLAttack：396 項檢查，結果寫入 reproduction_audit.json
 python RADAR-Guard/VLAttack/重算工具/reproduction_audit/verify_reported_numbers.py
 
 # AttackVLM：三個模型的自然／壓力情境
 python3 RADAR-Guard/AttackVLM/scripts/verify_reported_numbers.py
 ```
 
-VLAttack 驗證結果（2026-11-27）：395 項中 388 項相符、4 項不一致、3 項略過，說明見 [reproduction_audit/README.md](RADAR-Guard/VLAttack/重算工具/reproduction_audit/README.md)。AttackVLM 套件需求請見 [MU.md](RADAR-Guard/AttackVLM/MU.md)。
+VLAttack 驗證結果（2026-12-17）：396 項中 389 項相符、4 項不一致、3 項略過，說明見 [reproduction_audit/README.md](RADAR-Guard/VLAttack/重算工具/reproduction_audit/README.md)。AttackVLM 套件需求請見 [MU.md](RADAR-Guard/AttackVLM/MU.md)。
 
 repo 放在很深的資料夾時（完整路徑超過 260 字元），Windows 上 Python 會讀不到部分檔案。請放在較短的路徑，或開啟 Windows 長路徑支援。
 
@@ -122,7 +122,7 @@ repo 放在很深的資料夾時（完整路徑超過 260 字元），Windows �
 
 ### 報告數字
 
-- **以報告的數字為準，repo 重算與報告不同處未更正。** VLAttack 實驗一、實驗三的防禦後 ASR，報告為 24.1%、36.0%，計分表重算為 24.0%、35.9%，差 0.1 個百分點。
+- **以報告的數字為準，repo 重算與報告不同處未更正。** VLAttack 的定稿數字以期末簡報為準：BLIP-VQA 自然情境初始 ASR 46.1%（計分表口徑，攻擊當下紀錄為 46.2%）→ 24.1%，平衡式測試 100% → 40.9%，壓力測試 100% → 36.0%。實驗一、實驗三的防禦後 ASR，報告為 24.1%、36.0%，計分表重算為 24.0%、35.9%，差 0.1 個百分點。
 - VLAttack 實驗二的報告數字 40.9% 來自依題號分組的三折流程（`舊流程/exp2_success1000`）；實驗一、三來自依照片分組五折的主流程，同一主流程算出的實驗二為 39.5%。三個實驗的流程不同。
 - 驗算腳本因此會回報 4 項不一致（含 2 項計分表旗標，見 [reproduction_audit/README.md](RADAR-Guard/VLAttack/重算工具/reproduction_audit/README.md)）。
 - AttackVLM 的程式情境 `natural` 對應報告的自然情境，`stress` 對應平衡式測試。純攻擊沿用壓力測試攻擊側的 1,000 張結果，不是獨立抽樣。

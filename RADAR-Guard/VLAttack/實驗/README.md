@@ -25,7 +25,7 @@ VLAttack 攻擊與 RADAR-Guard 防禦的實驗程式、資料與模型。
 
 | 數字 | 來源檔 | 產生腳本 | 流程 |
 |---|---|---|---|
-| Exp1 ASR 46.2%（462/1000）、SSIM 0.8003 | `資料/BLIP/舊流程/exp1_mixed1000/dataset_manifest.csv` | `程式/1_攻擊與資料建立/attack_vqa.py`（攻擊紀錄） | — |
+| Exp1 攻擊紀錄 462/1000、SSIM 0.8003（報告的初始 ASR 46.1% 見下方「已知問題」） | `資料/BLIP/舊流程/exp1_mixed1000/dataset_manifest.csv` | `程式/1_攻擊與資料建立/attack_vqa.py`（攻擊紀錄） | — |
 | Stage 1 AUROC 0.6640／0.6653（Exp1）、0.7217／0.7233（Exp2）與 Recall、Precision、F1 | `資料/BLIP/Stage1正式_11-22/svm_summary.csv`、`formal_1122_rpf1.csv` | `程式/3_評估/run_rotation_cos_vs_ang.py`、`compute_rpf1.py` | 依照片 5 折 |
 | SSS 0.5766、ΔASR 0.4571、IQP 0.4596、SP 0.9126（σ*=0.8） | `資料/BLIP/舊流程/exp2_success1000/sss_best_theta.json` | `程式/3_評估/sss_denoise.py` | 舊流程 |
 | 翻轉偵測 TPR 40.66%、FPR 5.32%、Youden J 0.3535、被騙樣本 TPR 83.03%（σ_det=1.5） | `資料/BLIP/舊流程/exp2_success1000/baseline_exp1/theta_det.json` | `程式/3_評估/answer_flip_detector.py` | 舊流程 |
@@ -40,4 +40,4 @@ VLAttack 攻擊與 RADAR-Guard 防禦的實驗程式、資料與模型。
 ## 已知問題
 
 - **`資料/Florence/florence_victim/` 的 Exp1 與 Exp2 是同一批資料。** 這組用白盒 PGD 直接攻擊 Florence-2，Exp1 的 1,000 題全部攻擊成功；Exp2 是從 Exp1 挑出攻擊成功的 1,000 題（`程式/Florence/攻擊/florence_victim/build_exp2.py`），所以兩者的資料與數字相同，這是正常結果。報告用的 Florence 數字來自 `florence_vlattack`。
-- **初始 ASR 有三種算法。** 攻擊當下的紀錄：Exp1 46.2%（462/1000）、Exp2／Exp3 100%。存成 PNG 後重測、與紀錄的原答案比：46.1%、99.8%、99.6%（計分表的 `fooled_before`）。存成 PNG 後重測、與乾淨圖重測的答案比：Exp1 46.3%（`資料/BLIP/主流程_multi_captioner/three_exp_report_metrics.json`，`程式/4_報告產生/export_three_exp_report_metrics.py`）。
+- **初始 ASR 有三種算法。** 攻擊當下的紀錄：Exp1 46.2%（462/1000）、Exp2／Exp3 100%。存成 PNG 後重測、與紀錄的原答案比：46.1%、99.8%、99.6%（計分表的 `fooled_before`；**報告與簡報的 Exp1 初始 ASR 採用此 46.1%**，Exp2／Exp3 寫 100%）。存成 PNG 後重測、與乾淨圖重測的答案比：Exp1 46.3%（`資料/BLIP/主流程_multi_captioner/three_exp_report_metrics.json`，`程式/4_報告產生/export_three_exp_report_metrics.py`）。
