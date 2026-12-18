@@ -108,7 +108,7 @@ VLAttack/
 
 ## 資料與權重下載（Release 圖片與官方 BLIP 權重）
 
-本 repo 只放小檔（程式、CSV、JSON、文件與三個 SVM `.joblib`），**不使用 Git LFS**。大型檔案分成兩類：Release 上的實驗圖片壓縮檔，以及 Salesforce 官方的 BLIP 權重。
+VLAttack 分支只放小檔（程式、CSV、JSON、文件、三個 SVM `.joblib` 與 `實驗/模型/五折/` 的 40 個五折模型），**不使用 Git LFS**；同一 repo 的 AttackVLM 四個資料 zip 則由 Git LFS 追蹤，並另外上傳到 Release，見 [AttackVLM/DATASETS.md](../AttackVLM/DATASETS.md)。大型檔案分成兩類：Release 上的實驗圖片壓縮檔，以及 Salesforce 官方的 BLIP 權重。
 
 ### 1. 實驗圖片（GitHub Release `vlattack-data-v1`）
 
