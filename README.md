@@ -208,3 +208,7 @@ VLAttack 有 8 支腳本在原電腦找不到原檔，另有 1 支為事後還�
 ## 授權與使用條款
 
 [第三方授權與資料集條款](THIRD_PARTY_LICENSES.md) 列出本專題使用的程式、模型與資料集來源。公開 repo 或轉散布權重、圖片前，請先閱讀各上游頁面的完整條款；COCO 圖片版權仍屬原作者，Stable Diffusion v1.4 也有使用限制。
+
+## 專題成果文件
+
+- [RADAR-Guard A1 海報 PDF](RADAR-Guard/deliverables/poster/RADAR-Guard_A1_Poster.pdf)
