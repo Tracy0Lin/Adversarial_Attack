@@ -212,3 +212,4 @@ VLAttack 有 8 支腳本在原電腦找不到原檔，另有 1 支為事後還�
 ## 專題成果文件
 
 - [RADAR-Guard A1 海報 PDF](RADAR-Guard/deliverables/poster/RADAR-Guard_A1_Poster.pdf)
+- [RADAR-Guard 專題書面報告 PDF](RADAR-Guard/deliverables/report/RADAR-Guard_Final_Report.pdf)
